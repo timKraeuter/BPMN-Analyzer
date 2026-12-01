@@ -28,9 +28,8 @@ public class MaudeObject {
 
   private String makeAttributes() {
     return attributeValues.entrySet().stream()
-        .map(
-            attributeValue ->
-                String.format("%s : %s", attributeValue.getKey(), attributeValue.getValue()))
+        .map(attributeValue ->
+            String.format("%s : %s", attributeValue.getKey(), attributeValue.getValue()))
         .collect(Collectors.joining(", "));
   }
 }

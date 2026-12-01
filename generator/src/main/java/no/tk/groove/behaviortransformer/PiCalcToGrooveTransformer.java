@@ -90,10 +90,9 @@ public class PiCalcToGrooveTransformer extends GrooveTransformer<NamedPiProcess>
     rootNode.addFlag("go");
 
     Optional<Pair<GrooveNode, String>> parOrSum = this.convertProcess(piProcess.getProcess(), true);
-    parOrSum.ifPresent(
-        nodeEdgelabelPair ->
-            this.createAndSaveEdgeWithName(
-                nodeEdgelabelPair.getRight(), rootNode, nodeEdgelabelPair.getLeft()));
+    parOrSum.ifPresent(nodeEdgelabelPair ->
+        this.createAndSaveEdgeWithName(
+            nodeEdgelabelPair.getRight(), rootNode, nodeEdgelabelPair.getLeft()));
   }
 
   private Optional<Pair<GrooveNode, String>> convertProcess(
@@ -114,12 +113,9 @@ public class PiCalcToGrooveTransformer extends GrooveTransformer<NamedPiProcess>
             final PiProcess arg1 = parallelism.getFirst();
             Optional<Pair<GrooveNode, String>> arg1Continuation =
                 PiCalcToGrooveTransformer.this.convertProcess(arg1, true);
-            arg1Continuation.ifPresent(
-                nodeEdgeLabelPair ->
-                    PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
-                        nodeEdgeLabelPair.getRight(),
-                        processNodeArg1,
-                        nodeEdgeLabelPair.getLeft()));
+            arg1Continuation.ifPresent(nodeEdgeLabelPair ->
+                PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
+                    nodeEdgeLabelPair.getRight(), processNodeArg1, nodeEdgeLabelPair.getLeft()));
 
             // arg2
             GrooveNode processNodeArg2 =
@@ -130,12 +126,9 @@ public class PiCalcToGrooveTransformer extends GrooveTransformer<NamedPiProcess>
             final PiProcess arg2 = parallelism.getSecond();
             Optional<Pair<GrooveNode, String>> arg2Continuation =
                 PiCalcToGrooveTransformer.this.convertProcess(arg2, true);
-            arg2Continuation.ifPresent(
-                nodeEdgeLabelPair ->
-                    PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
-                        nodeEdgeLabelPair.getRight(),
-                        processNodeArg2,
-                        nodeEdgeLabelPair.getLeft()));
+            arg2Continuation.ifPresent(nodeEdgeLabelPair ->
+                PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
+                    nodeEdgeLabelPair.getRight(), processNodeArg2, nodeEdgeLabelPair.getLeft()));
 
             return Optional.of(Pair.of(parNode, PAR));
           }
@@ -159,10 +152,9 @@ public class PiCalcToGrooveTransformer extends GrooveTransformer<NamedPiProcess>
             Optional<Pair<GrooveNode, String>> subProcessNode =
                 PiCalcToGrooveTransformer.this.convertProcess(
                     restriction.getRestrictedProcess(), true);
-            subProcessNode.ifPresent(
-                nodeEdgeLabelPair ->
-                    PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
-                        nodeEdgeLabelPair.getRight(), processNode, nodeEdgeLabelPair.getLeft()));
+            subProcessNode.ifPresent(nodeEdgeLabelPair ->
+                PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
+                    nodeEdgeLabelPair.getRight(), processNode, nodeEdgeLabelPair.getLeft()));
 
             return Optional.of(Pair.of(resNode, RES));
           }
@@ -202,10 +194,9 @@ public class PiCalcToGrooveTransformer extends GrooveTransformer<NamedPiProcess>
 
             Optional<Pair<GrooveNode, String>> subProcessNode =
                 PiCalcToGrooveTransformer.this.convertProcess(prefixedProcess.getProcess(), true);
-            subProcessNode.ifPresent(
-                nodeEdgeLabelPair ->
-                    PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
-                        nodeEdgeLabelPair.getRight(), processNode, nodeEdgeLabelPair.getLeft()));
+            subProcessNode.ifPresent(nodeEdgeLabelPair ->
+                PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
+                    nodeEdgeLabelPair.getRight(), processNode, nodeEdgeLabelPair.getLeft()));
 
             return Optional.of(Pair.of(topLevelNode, addCoercion ? C : ""));
           }
@@ -254,19 +245,17 @@ public class PiCalcToGrooveTransformer extends GrooveTransformer<NamedPiProcess>
             Sum first = multiarySum.getFirst();
             Optional<Pair<GrooveNode, String>> arg1 =
                 PiCalcToGrooveTransformer.this.convertProcess(first, false);
-            arg1.ifPresent(
-                nodeStringPair ->
-                    PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
-                        ARG_1, sumNode, nodeStringPair.getLeft()));
+            arg1.ifPresent(nodeStringPair ->
+                PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
+                    ARG_1, sumNode, nodeStringPair.getLeft()));
 
             // Arg 2
             Sum second = multiarySum.getSecond();
             Optional<Pair<GrooveNode, String>> arg2 =
                 PiCalcToGrooveTransformer.this.convertProcess(second, false);
-            arg2.ifPresent(
-                nodeStringPair ->
-                    PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
-                        ARG_2, sumNode, nodeStringPair.getLeft()));
+            arg2.ifPresent(nodeStringPair ->
+                PiCalcToGrooveTransformer.this.createAndSaveEdgeWithName(
+                    ARG_2, sumNode, nodeStringPair.getLeft()));
 
             return Optional.of(Pair.of(topLevelNode, addCoercion ? C : ""));
           }

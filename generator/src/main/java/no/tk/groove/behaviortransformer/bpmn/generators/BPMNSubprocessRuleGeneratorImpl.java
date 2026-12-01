@@ -38,9 +38,8 @@ public class BPMNSubprocessRuleGeneratorImpl implements BPMNSubprocessRuleGenera
     // Rules for instantiating a subprocess
     callActivity
         .getIncomingFlows()
-        .forEach(
-            incomingFlow ->
-                this.createSubProcessInstantiationRule(process, callActivity, incomingFlow));
+        .forEach(incomingFlow ->
+            this.createSubProcessInstantiationRule(process, callActivity, incomingFlow));
 
     // Rule for terminating a subprocess
     this.createTerminateSubProcessRule(process, callActivity);
@@ -66,10 +65,9 @@ public class BPMNSubprocessRuleGeneratorImpl implements BPMNSubprocessRuleGenera
       callActivity
           .getSubProcessModel()
           .getStartEvents()
-          .forEach(
-              startEvent ->
-                  BPMNToGrooveTransformerHelper.addOutgoingTokensForFlowNodeToProcessInstance(
-                      startEvent, ruleBuilder, subProcessInstance));
+          .forEach(startEvent ->
+              BPMNToGrooveTransformerHelper.addOutgoingTokensForFlowNodeToProcessInstance(
+                  startEvent, ruleBuilder, subProcessInstance));
     } else {
       // All activities and gateways without incoming sequence flows get a token.
       callActivity
@@ -113,33 +111,30 @@ public class BPMNSubprocessRuleGeneratorImpl implements BPMNSubprocessRuleGenera
       AbstractBPMNProcess process, CallActivity callActivity, BPMNCollaboration collaboration) {
     callActivity
         .getBoundaryEvents()
-        .forEach(
-            boundaryEvent -> {
-              switch (boundaryEvent.getType()) {
-                case NONE, TIMER ->
-                    createSubProcessBoundaryEventRule(
-                        process, callActivity, boundaryEvent, _ -> {});
-                case MESSAGE ->
-                    collaboration
-                        .getIncomingMessageFlows(boundaryEvent)
-                        .forEach(
-                            messageFlow ->
-                                createSubProcessBoundaryEventRule(
-                                    process,
-                                    callActivity,
-                                    boundaryEvent,
-                                    processInstance ->
-                                        deleteMessageToProcessInstanceWithPosition(
-                                            ruleBuilder,
-                                            processInstance,
-                                            messageFlow.getNameOrDescriptiveName())));
-                case SIGNAL, ERROR, ESCALATION -> {
-                  // Handled in the throw rule part.
-                }
-                default ->
-                    throw new IllegalStateException("Unexpected value: " + boundaryEvent.getType());
-              }
-            });
+        .forEach(boundaryEvent -> {
+          switch (boundaryEvent.getType()) {
+            case NONE, TIMER ->
+                createSubProcessBoundaryEventRule(process, callActivity, boundaryEvent, _ -> {});
+            case MESSAGE ->
+                collaboration
+                    .getIncomingMessageFlows(boundaryEvent)
+                    .forEach(messageFlow ->
+                        createSubProcessBoundaryEventRule(
+                            process,
+                            callActivity,
+                            boundaryEvent,
+                            processInstance ->
+                                deleteMessageToProcessInstanceWithPosition(
+                                    ruleBuilder,
+                                    processInstance,
+                                    messageFlow.getNameOrDescriptiveName())));
+            case SIGNAL, ERROR, ESCALATION -> {
+              // Handled in the throw rule part.
+            }
+            default ->
+                throw new IllegalStateException("Unexpected value: " + boundaryEvent.getType());
+          }
+        });
   }
 
   private void createSubProcessBoundaryEventRule(

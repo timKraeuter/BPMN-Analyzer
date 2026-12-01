@@ -52,25 +52,24 @@ public class BPMNMaudeEventRuleGenerator implements BPMNToMaudeTransformerHelper
   public void createEndEventRule(AbstractBPMNProcess process, EndEvent endEvent) {
     endEvent
         .getIncomingFlows()
-        .forEach(
-            incomingFlow -> {
-              String preTokens = getTokenForSequenceFlow(incomingFlow) + ANY_OTHER_TOKENS;
-              ruleBuilder.startRule(getFlowNodeRuleName(endEvent));
+        .forEach(incomingFlow -> {
+          String preTokens = getTokenForSequenceFlow(incomingFlow) + ANY_OTHER_TOKENS;
+          ruleBuilder.startRule(getFlowNodeRuleName(endEvent));
 
-              switch (endEvent.getType()) {
-                case NONE -> createPreAndPostObjectInRuleForProcess(process, preTokens, ANY_TOKENS);
-                case TERMINATION -> createTerminationEndEventRule(process, preTokens);
-                case MESSAGE -> createMessageEndEventRule(process, endEvent, preTokens);
-                case ERROR ->
-                    throw new UnsupportedOperationException(
-                        "Error events not implemented yet for Maude!");
-                case ESCALATION ->
-                    throw new UnsupportedOperationException(
-                        "Escalation events not implemented yet for Maude!");
-                case SIGNAL -> createSignalEndEventRule(process, endEvent, preTokens);
-              }
-              ruleBuilder.buildRule();
-            });
+          switch (endEvent.getType()) {
+            case NONE -> createPreAndPostObjectInRuleForProcess(process, preTokens, ANY_TOKENS);
+            case TERMINATION -> createTerminationEndEventRule(process, preTokens);
+            case MESSAGE -> createMessageEndEventRule(process, endEvent, preTokens);
+            case ERROR ->
+                throw new UnsupportedOperationException(
+                    "Error events not implemented yet for Maude!");
+            case ESCALATION ->
+                throw new UnsupportedOperationException(
+                    "Escalation events not implemented yet for Maude!");
+            case SIGNAL -> createSignalEndEventRule(process, endEvent, preTokens);
+          }
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createSignalEndEventRule(
@@ -118,24 +117,21 @@ public class BPMNMaudeEventRuleGenerator implements BPMNToMaudeTransformerHelper
 
     Set<String> signalAllTokens = new LinkedHashSet<>();
     correspondingSignalCatchEvents.getLeft().stream()
-        .flatMap(
-            event -> {
-              if (event.getIncomingFlows().findAny().isEmpty()) {
-                // Start events.
-                createSignalStartEventRulePart(event);
-              }
-              return event.getIncomingFlows();
-            })
-        .filter(
-            inFlow ->
-                signalThrowEvent.getOutgoingFlows().noneMatch(outFlow -> outFlow.equals(inFlow)))
-        .map(
-            sequenceFlow -> {
-              if (sequenceFlow.getSource().isExclusiveEventBasedGateway()) {
-                return getTokenForFlowNode(sequenceFlow.getSource());
-              }
-              return getTokenForSequenceFlow(sequenceFlow);
-            })
+        .flatMap(event -> {
+          if (event.getIncomingFlows().findAny().isEmpty()) {
+            // Start events.
+            createSignalStartEventRulePart(event);
+          }
+          return event.getIncomingFlows();
+        })
+        .filter(inFlow ->
+            signalThrowEvent.getOutgoingFlows().noneMatch(outFlow -> outFlow.equals(inFlow)))
+        .map(sequenceFlow -> {
+          if (sequenceFlow.getSource().isExclusiveEventBasedGateway()) {
+            return getTokenForFlowNode(sequenceFlow.getSource());
+          }
+          return getTokenForSequenceFlow(sequenceFlow);
+        })
         .forEach(signalAllTokens::add);
     correspondingSignalCatchEvents.getRight().stream()
         .map(boundaryEvent -> getTokenForFlowNode(boundaryEvent.getAttachedTo()))
@@ -168,35 +164,34 @@ public class BPMNMaudeEventRuleGenerator implements BPMNToMaudeTransformerHelper
       IntermediateCatchEvent intermediateCatchEvent, AbstractBPMNProcess process) {
     intermediateCatchEvent
         .getIncomingFlows()
-        .forEach(
-            inFlow -> {
-              String preToken;
-              String signalOccurrence;
-              if (inFlow.getSource().isExclusiveEventBasedGateway()) {
-                preToken = getTokenForFlowNode(inFlow.getSource());
-                signalOccurrence = getSignalOccurrenceForFlowNode(inFlow.getSource());
-              } else {
-                preToken = getTokenForSequenceFlow(inFlow);
-                signalOccurrence = getSignalOccurrenceForSequenceFlow(inFlow);
-              }
+        .forEach(inFlow -> {
+          String preToken;
+          String signalOccurrence;
+          if (inFlow.getSource().isExclusiveEventBasedGateway()) {
+            preToken = getTokenForFlowNode(inFlow.getSource());
+            signalOccurrence = getSignalOccurrenceForFlowNode(inFlow.getSource());
+          } else {
+            preToken = getTokenForSequenceFlow(inFlow);
+            signalOccurrence = getSignalOccurrenceForSequenceFlow(inFlow);
+          }
 
-              ruleBuilder.startRule(
-                  getFlowNodeRuleNameWithIncFlow(intermediateCatchEvent, inFlow.getId()));
+          ruleBuilder.startRule(
+              getFlowNodeRuleNameWithIncFlow(intermediateCatchEvent, inFlow.getId()));
 
-              // Consume incoming token + signal.
-              ruleBuilder.addPreObject(
-                  createProcessSnapshotObjectRunning(
-                      process,
-                      ANY_SUBPROCESSES,
-                      preToken + ANY_OTHER_TOKENS,
-                      signalOccurrence + ANY_OTHER_SIGNALS));
-              // Produce a token for each outgoing flow.
-              String postTokens =
-                  getOutgoingTokensForFlowNode(intermediateCatchEvent) + ANY_OTHER_TOKENS;
-              ruleBuilder.addPostObject(
-                  createProcessSnapshotObjectAnySubProcessAndSignals(process, postTokens));
-              ruleBuilder.buildRule();
-            });
+          // Consume incoming token + signal.
+          ruleBuilder.addPreObject(
+              createProcessSnapshotObjectRunning(
+                  process,
+                  ANY_SUBPROCESSES,
+                  preToken + ANY_OTHER_TOKENS,
+                  signalOccurrence + ANY_OTHER_SIGNALS));
+          // Produce a token for each outgoing flow.
+          String postTokens =
+              getOutgoingTokensForFlowNode(intermediateCatchEvent) + ANY_OTHER_TOKENS;
+          ruleBuilder.addPostObject(
+              createProcessSnapshotObjectAnySubProcessAndSignals(process, postTokens));
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createIntermediateCatchMessageEventRule(
@@ -231,46 +226,44 @@ public class BPMNMaudeEventRuleGenerator implements BPMNToMaudeTransformerHelper
       IntermediateThrowEvent intermediateThrowEvent, AbstractBPMNProcess process) {
     intermediateThrowEvent
         .getIncomingFlows()
-        .forEach(
-            incFlow -> {
-              ruleBuilder.startRule(
-                  getFlowNodeRuleNameWithIncFlow(intermediateThrowEvent, incFlow.getId()));
+        .forEach(incFlow -> {
+          ruleBuilder.startRule(
+              getFlowNodeRuleNameWithIncFlow(intermediateThrowEvent, incFlow.getId()));
 
-              // Consume an incoming token from an incoming flow.
-              String preTokens = getTokenForSequenceFlow(incFlow) + ANY_OTHER_TOKENS;
-              ruleBuilder.addPreObject(
-                  createProcessSnapshotObjectWithParents(process, ANY_SUBPROCESSES, preTokens));
-              // Produce a token for each outgoing flow.
-              String postTokens =
-                  getOutgoingTokensForFlowNode(intermediateThrowEvent) + ANY_OTHER_TOKENS;
-              ruleBuilder.addPostObject(
-                  createProcessSnapshotObjectWithParents(process, ANY_SUBPROCESSES, postTokens));
-              createSignalThrowRulePart(
-                  intermediateThrowEvent, intermediateThrowEvent.getEventDefinition());
-              ruleBuilder.buildRule();
-            });
+          // Consume an incoming token from an incoming flow.
+          String preTokens = getTokenForSequenceFlow(incFlow) + ANY_OTHER_TOKENS;
+          ruleBuilder.addPreObject(
+              createProcessSnapshotObjectWithParents(process, ANY_SUBPROCESSES, preTokens));
+          // Produce a token for each outgoing flow.
+          String postTokens =
+              getOutgoingTokensForFlowNode(intermediateThrowEvent) + ANY_OTHER_TOKENS;
+          ruleBuilder.addPostObject(
+              createProcessSnapshotObjectWithParents(process, ANY_SUBPROCESSES, postTokens));
+          createSignalThrowRulePart(
+              intermediateThrowEvent, intermediateThrowEvent.getEventDefinition());
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createIntermediateThrowLinkEventRule(
       IntermediateThrowEvent intermediateThrowEvent, AbstractBPMNProcess process) {
     intermediateThrowEvent
         .getIncomingFlows()
-        .forEach(
-            incFlow -> {
-              ruleBuilder.startRule(
-                  getFlowNodeRuleNameWithIncFlow(intermediateThrowEvent, incFlow.getId()));
+        .forEach(incFlow -> {
+          ruleBuilder.startRule(
+              getFlowNodeRuleNameWithIncFlow(intermediateThrowEvent, incFlow.getId()));
 
-              // Consume an incoming token from an incoming flow.
-              String preTokens = getTokenForSequenceFlow(incFlow) + ANY_OTHER_TOKENS;
-              ruleBuilder.addPreObject(
-                  createProcessSnapshotObjectAnySubProcessAndSignals(process, preTokens));
-              // Find corresponding catching link events and put tokens on their outgoing flows
-              String postTokens =
-                  createLinkThrowEventTokens(intermediateThrowEvent, process) + ANY_OTHER_TOKENS;
-              ruleBuilder.addPostObject(
-                  createProcessSnapshotObjectAnySubProcessAndNoSignals(process, postTokens));
-              ruleBuilder.buildRule();
-            });
+          // Consume an incoming token from an incoming flow.
+          String preTokens = getTokenForSequenceFlow(incFlow) + ANY_OTHER_TOKENS;
+          ruleBuilder.addPreObject(
+              createProcessSnapshotObjectAnySubProcessAndSignals(process, preTokens));
+          // Find corresponding catching link events and put tokens on their outgoing flows
+          String postTokens =
+              createLinkThrowEventTokens(intermediateThrowEvent, process) + ANY_OTHER_TOKENS;
+          ruleBuilder.addPostObject(
+              createProcessSnapshotObjectAnySubProcessAndNoSignals(process, postTokens));
+          ruleBuilder.buildRule();
+        });
   }
 
   private String createLinkThrowEventTokens(
@@ -278,10 +271,8 @@ public class BPMNMaudeEventRuleGenerator implements BPMNToMaudeTransformerHelper
     return process
         .flowNodes()
         // Find corresponding link events (correct name and type)
-        .filter(
-            flowNode ->
-                BPMNToGrooveTransformerHelper.matchesLinkThrowEvent(
-                    intermediateThrowEvent, flowNode))
+        .filter(flowNode ->
+            BPMNToGrooveTransformerHelper.matchesLinkThrowEvent(intermediateThrowEvent, flowNode))
         // Get outgoing tokens for corresponding link events
         .map(this::getOutgoingTokensForFlowNode)
         .collect(Collectors.joining(WHITE_SPACE));
@@ -291,45 +282,43 @@ public class BPMNMaudeEventRuleGenerator implements BPMNToMaudeTransformerHelper
       IntermediateThrowEvent intermediateThrowEvent, AbstractBPMNProcess process) {
     intermediateThrowEvent
         .getIncomingFlows()
-        .forEach(
-            incFlow -> {
-              ruleBuilder.startRule(
-                  getFlowNodeRuleNameWithIncFlow(intermediateThrowEvent, incFlow.getId()));
+        .forEach(incFlow -> {
+          ruleBuilder.startRule(
+              getFlowNodeRuleNameWithIncFlow(intermediateThrowEvent, incFlow.getId()));
 
-              // Consume an incoming token from an incoming flow.
-              String preTokens = getTokenForSequenceFlow(incFlow) + ANY_OTHER_TOKENS;
-              ruleBuilder.addPreObject(
-                  createProcessSnapshotObjectWithParents(process, ANY_SUBPROCESSES, preTokens));
-              // Produce a token for each outgoing flow.
-              String postTokens =
-                  getOutgoingTokensForFlowNode(intermediateThrowEvent) + ANY_OTHER_TOKENS;
-              ruleBuilder.addPostObject(
-                  createProcessSnapshotObjectWithParents(process, ANY_SUBPROCESSES, postTokens));
-              addSendMessageBehaviorForFlowNode(intermediateThrowEvent);
-              ruleBuilder.buildRule();
-            });
+          // Consume an incoming token from an incoming flow.
+          String preTokens = getTokenForSequenceFlow(incFlow) + ANY_OTHER_TOKENS;
+          ruleBuilder.addPreObject(
+              createProcessSnapshotObjectWithParents(process, ANY_SUBPROCESSES, preTokens));
+          // Produce a token for each outgoing flow.
+          String postTokens =
+              getOutgoingTokensForFlowNode(intermediateThrowEvent) + ANY_OTHER_TOKENS;
+          ruleBuilder.addPostObject(
+              createProcessSnapshotObjectWithParents(process, ANY_SUBPROCESSES, postTokens));
+          addSendMessageBehaviorForFlowNode(intermediateThrowEvent);
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createIntermediateThrowNoneEventRule(
       Event intermediateThrowEvent, AbstractBPMNProcess process) {
     intermediateThrowEvent
         .getIncomingFlows()
-        .forEach(
-            incFlow -> {
-              ruleBuilder.startRule(
-                  getFlowNodeRuleNameWithIncFlow(intermediateThrowEvent, incFlow.getId()));
+        .forEach(incFlow -> {
+          ruleBuilder.startRule(
+              getFlowNodeRuleNameWithIncFlow(intermediateThrowEvent, incFlow.getId()));
 
-              // Consume an incoming token from an incoming flow.
-              String preTokens = getTokenForSequenceFlow(incFlow) + ANY_OTHER_TOKENS;
-              ruleBuilder.addPreObject(
-                  createProcessSnapshotObjectAnySubProcessAndSignals(process, preTokens));
-              // Produce a token for each outgoing flow.
-              String postTokens =
-                  getOutgoingTokensForFlowNode(intermediateThrowEvent) + ANY_OTHER_TOKENS;
-              ruleBuilder.addPostObject(
-                  createProcessSnapshotObjectAnySubProcessAndNoSignals(process, postTokens));
-              ruleBuilder.buildRule();
-            });
+          // Consume an incoming token from an incoming flow.
+          String preTokens = getTokenForSequenceFlow(incFlow) + ANY_OTHER_TOKENS;
+          ruleBuilder.addPreObject(
+              createProcessSnapshotObjectAnySubProcessAndSignals(process, preTokens));
+          // Produce a token for each outgoing flow.
+          String postTokens =
+              getOutgoingTokensForFlowNode(intermediateThrowEvent) + ANY_OTHER_TOKENS;
+          ruleBuilder.addPostObject(
+              createProcessSnapshotObjectAnySubProcessAndNoSignals(process, postTokens));
+          ruleBuilder.buildRule();
+        });
   }
 
   @Override

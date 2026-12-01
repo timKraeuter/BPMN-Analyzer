@@ -340,58 +340,55 @@ public interface BPMNToMaudeTransformerHelper {
     }
     interactionNode
         .getIncomingFlows()
-        .forEach(
-            incomingFlow -> {
-              getRuleBuilder()
-                  .startRule(
-                      getFlowNodeRuleNameWithIncFlow(interactionNode, incomingFlow.getId())
-                          + BPMNToGrooveTransformerConstants.START);
+        .forEach(incomingFlow -> {
+          getRuleBuilder()
+              .startRule(
+                  getFlowNodeRuleNameWithIncFlow(interactionNode, incomingFlow.getId())
+                      + BPMNToGrooveTransformerConstants.START);
 
-              String preTokens =
-                  getTokenForSequenceFlow(incomingFlow)
-                      + BPMNToMaudeTransformerConstants.ANY_OTHER_TOKENS;
-              getRuleBuilder()
-                  .addPreObject(
-                      createProcessSnapshotObjectAnySubProcessAndSignals(process, preTokens));
+          String preTokens =
+              getTokenForSequenceFlow(incomingFlow)
+                  + BPMNToMaudeTransformerConstants.ANY_OTHER_TOKENS;
+          getRuleBuilder()
+              .addPreObject(createProcessSnapshotObjectAnySubProcessAndSignals(process, preTokens));
 
-              String postTokens =
-                  getTokenForFlowNode(interactionNode)
-                      + BPMNToMaudeTransformerConstants.ANY_OTHER_TOKENS;
-              getRuleBuilder()
-                  .addPostObject(
-                      createProcessSnapshotObjectAnySubProcessAndNoSignals(process, postTokens));
+          String postTokens =
+              getTokenForFlowNode(interactionNode)
+                  + BPMNToMaudeTransformerConstants.ANY_OTHER_TOKENS;
+          getRuleBuilder()
+              .addPostObject(
+                  createProcessSnapshotObjectAnySubProcessAndNoSignals(process, postTokens));
 
-              getRuleBuilder().buildRule();
-            });
+          getRuleBuilder().buildRule();
+        });
   }
 
   default void createEndInteractionNodeRule(FlowNode interactionNode, AbstractBPMNProcess process) {
     Set<MessageFlow> incomingMessageFlows =
         getCollaboration().getIncomingMessageFlows(interactionNode);
-    incomingMessageFlows.forEach(
-        messageFlow -> {
-          getRuleBuilder()
-              .startRule(
-                  getInteractionNodeRuleName(interactionNode, incomingMessageFlows, messageFlow));
-          String preTokens =
-              getConsumedTokenForInteractionNode(interactionNode)
-                  + BPMNToMaudeTransformerConstants.ANY_OTHER_TOKENS;
-          getRuleBuilder()
-              .addPreObject(
-                  createProcessSnapshotObjectWithParents(
-                      process, BPMNToMaudeTransformerConstants.ANY_SUBPROCESSES, preTokens));
-          addMessageConsumption(messageFlow);
+    incomingMessageFlows.forEach(messageFlow -> {
+      getRuleBuilder()
+          .startRule(
+              getInteractionNodeRuleName(interactionNode, incomingMessageFlows, messageFlow));
+      String preTokens =
+          getConsumedTokenForInteractionNode(interactionNode)
+              + BPMNToMaudeTransformerConstants.ANY_OTHER_TOKENS;
+      getRuleBuilder()
+          .addPreObject(
+              createProcessSnapshotObjectWithParents(
+                  process, BPMNToMaudeTransformerConstants.ANY_SUBPROCESSES, preTokens));
+      addMessageConsumption(messageFlow);
 
-          String postTokens =
-              getOutgoingTokensForFlowNode(interactionNode)
-                  + BPMNToMaudeTransformerConstants.ANY_OTHER_TOKENS;
-          getRuleBuilder()
-              .addPostObject(
-                  createProcessSnapshotObjectWithParents(
-                      process, BPMNToMaudeTransformerConstants.ANY_SUBPROCESSES, postTokens));
+      String postTokens =
+          getOutgoingTokensForFlowNode(interactionNode)
+              + BPMNToMaudeTransformerConstants.ANY_OTHER_TOKENS;
+      getRuleBuilder()
+          .addPostObject(
+              createProcessSnapshotObjectWithParents(
+                  process, BPMNToMaudeTransformerConstants.ANY_SUBPROCESSES, postTokens));
 
-          getRuleBuilder().buildRule();
-        });
+      getRuleBuilder().buildRule();
+    });
   }
 
   private String getConsumedTokenForInteractionNode(FlowNode interactionNode) {

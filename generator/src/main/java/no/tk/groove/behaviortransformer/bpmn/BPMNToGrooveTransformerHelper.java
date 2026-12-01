@@ -143,11 +143,10 @@ public class BPMNToGrooveTransformerHelper {
       GrooveNode quantifier) {
     flowNode
         .getOutgoingFlows()
-        .forEach(
-            sf -> {
-              GrooveNode addedToken = addSequenceFlowToken(ruleBuilder, processInstance, sf);
-              ruleBuilder.contextEdge(AT, addedToken, quantifier);
-            });
+        .forEach(sf -> {
+          GrooveNode addedToken = addSequenceFlowToken(ruleBuilder, processInstance, sf);
+          ruleBuilder.contextEdge(AT, addedToken, quantifier);
+        });
   }
 
   public static GrooveNode contextFlowNodeToken(
@@ -245,16 +244,15 @@ public class BPMNToGrooveTransformerHelper {
       FlowNode producingMessageFlowNode) {
     collaboration
         .outgoingMessageFlows(producingMessageFlowNode)
-        .forEach(
-            messageFlow -> {
-              if (messageFlow.getTarget().isInstantiateFlowNode()) {
-                addMessageFlowInstantiateFlowNodeBehavior(collaboration, ruleBuilder, messageFlow);
-              } else if (isAfterInstantiateEventBasedGateway(messageFlow.getTarget())) {
-                instantiateMessageFlowReceiverProcess(collaboration, ruleBuilder, messageFlow);
-              } else {
-                addMessageSendBehaviorIfProcessExists(collaboration, ruleBuilder, messageFlow);
-              }
-            });
+        .forEach(messageFlow -> {
+          if (messageFlow.getTarget().isInstantiateFlowNode()) {
+            addMessageFlowInstantiateFlowNodeBehavior(collaboration, ruleBuilder, messageFlow);
+          } else if (isAfterInstantiateEventBasedGateway(messageFlow.getTarget())) {
+            instantiateMessageFlowReceiverProcess(collaboration, ruleBuilder, messageFlow);
+          } else {
+            addMessageSendBehaviorIfProcessExists(collaboration, ruleBuilder, messageFlow);
+          }
+        });
   }
 
   private static void addMessageSendBehaviorIfProcessExists(
@@ -271,20 +269,19 @@ public class BPMNToGrooveTransformerHelper {
     messageFlow
         .getTarget()
         .getIncomingFlows()
-        .forEach(
-            sequenceFlow -> {
-              GrooveNode token = ruleBuilder.contextNode(TYPE_TOKEN);
-              ruleBuilder.contextEdge(TOKENS, receiverInstance, token);
-              String tokenPosition;
-              if (sequenceFlow.getSource().isExclusiveEventBasedGateway()) {
-                tokenPosition = getFlowNodePosition(sequenceFlow.getSource());
-              } else {
-                tokenPosition = sequenceFlow.getDescriptiveName();
-              }
-              ruleBuilder.contextEdge(
-                  POSITION, token, ruleBuilder.contextNode(createStringNodeLabel(tokenPosition)));
-              ruleBuilder.contextEdge(AT, token, existsOptional);
-            });
+        .forEach(sequenceFlow -> {
+          GrooveNode token = ruleBuilder.contextNode(TYPE_TOKEN);
+          ruleBuilder.contextEdge(TOKENS, receiverInstance, token);
+          String tokenPosition;
+          if (sequenceFlow.getSource().isExclusiveEventBasedGateway()) {
+            tokenPosition = getFlowNodePosition(sequenceFlow.getSource());
+          } else {
+            tokenPosition = sequenceFlow.getDescriptiveName();
+          }
+          ruleBuilder.contextEdge(
+              POSITION, token, ruleBuilder.contextNode(createStringNodeLabel(tokenPosition)));
+          ruleBuilder.contextEdge(AT, token, existsOptional);
+        });
   }
 
   private static void addMessageFlowInstantiateFlowNodeBehavior(
@@ -324,10 +321,9 @@ public class BPMNToGrooveTransformerHelper {
     boolean isAfterInstantiateEVGateway =
         target
             .getIncomingFlows()
-            .anyMatch(
-                sequenceFlow ->
-                    sequenceFlow.getSource().isExclusiveEventBasedGateway()
-                        && sequenceFlow.getSource().isInstantiateFlowNode());
+            .anyMatch(sequenceFlow ->
+                sequenceFlow.getSource().isExclusiveEventBasedGateway()
+                    && sequenceFlow.getSource().isInstantiateFlowNode());
     if (isAfterInstantiateEVGateway && target.getIncomingFlows().count() > 1) {
       throw new BPMNRuntimeException(
           "Multiple incoming sequence flows into a message event after an instantiate event based gateway! "

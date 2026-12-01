@@ -101,47 +101,46 @@ public class BPMNEventRuleGeneratorImpl implements BPMNEventRuleGenerator {
   public void createEndEventRule(AbstractBPMNProcess process, EndEvent endEvent) {
     endEvent
         .getIncomingFlows()
-        .forEach(
-            inFlow -> {
-              ruleBuilder.startRule(getFlowNodeRuleName(endEvent, inFlow.getNameOrIDIfEmpty()));
-              switch (endEvent.getType()) {
-                case NONE -> {
-                  GrooveNode processInstance = deleteIncomingEndEventToken(process, inFlow);
-                  GrooveNode noneRunning = ruleBuilder.contextNode(TYPE_RUNNING);
-                  ruleBuilder.contextEdge(STATE, processInstance, noneRunning);
-                }
-                case TERMINATION -> {
-                  GrooveNode processInstance = deleteIncomingEndEventToken(process, inFlow);
-                  GrooveNode running = ruleBuilder.deleteNode(TYPE_RUNNING);
-                  ruleBuilder.deleteEdge(STATE, processInstance, running);
+        .forEach(inFlow -> {
+          ruleBuilder.startRule(getFlowNodeRuleName(endEvent, inFlow.getNameOrIDIfEmpty()));
+          switch (endEvent.getType()) {
+            case NONE -> {
+              GrooveNode processInstance = deleteIncomingEndEventToken(process, inFlow);
+              GrooveNode noneRunning = ruleBuilder.contextNode(TYPE_RUNNING);
+              ruleBuilder.contextEdge(STATE, processInstance, noneRunning);
+            }
+            case TERMINATION -> {
+              GrooveNode processInstance = deleteIncomingEndEventToken(process, inFlow);
+              GrooveNode running = ruleBuilder.deleteNode(TYPE_RUNNING);
+              ruleBuilder.deleteEdge(STATE, processInstance, running);
 
-                  GrooveNode terminated = ruleBuilder.addNode(TYPE_TERMINATED);
-                  ruleBuilder.addEdge(STATE, processInstance, terminated);
+              GrooveNode terminated = ruleBuilder.addNode(TYPE_TERMINATED);
+              ruleBuilder.addEdge(STATE, processInstance, terminated);
 
-                  GrooveNode anyToken = ruleBuilder.deleteNode(TYPE_TOKEN);
-                  ruleBuilder.deleteEdge(TOKENS, processInstance, anyToken);
-                  GrooveNode forAll = ruleBuilder.contextNode(FORALL);
-                  ruleBuilder.contextEdge(AT, anyToken, forAll);
+              GrooveNode anyToken = ruleBuilder.deleteNode(TYPE_TOKEN);
+              ruleBuilder.deleteEdge(TOKENS, processInstance, anyToken);
+              GrooveNode forAll = ruleBuilder.contextNode(FORALL);
+              ruleBuilder.contextEdge(AT, anyToken, forAll);
 
-                  interruptSubprocess(ruleBuilder, null, processInstance, true);
-                }
-                case MESSAGE -> {
-                  GrooveNode processInstance = deleteIncomingEndEventToken(process, inFlow);
-                  GrooveNode messageRunning = ruleBuilder.contextNode(TYPE_RUNNING);
-                  ruleBuilder.contextEdge(STATE, processInstance, messageRunning);
-                  addSendMessageBehaviorForFlowNode(collaboration, ruleBuilder, endEvent);
-                }
-                case ERROR, ESCALATION -> createErrorOrEscalationEndEventRule(endEvent, inFlow);
-                case SIGNAL -> {
-                  GrooveNode processInstance = deleteIncomingEndEventToken(process, inFlow);
-                  GrooveNode signalRunning = ruleBuilder.contextNode(TYPE_RUNNING);
-                  ruleBuilder.contextEdge(STATE, processInstance, signalRunning);
-                  createSignalThrowRulePart(endEvent.getEventDefinition());
-                }
-              }
+              interruptSubprocess(ruleBuilder, null, processInstance, true);
+            }
+            case MESSAGE -> {
+              GrooveNode processInstance = deleteIncomingEndEventToken(process, inFlow);
+              GrooveNode messageRunning = ruleBuilder.contextNode(TYPE_RUNNING);
+              ruleBuilder.contextEdge(STATE, processInstance, messageRunning);
+              addSendMessageBehaviorForFlowNode(collaboration, ruleBuilder, endEvent);
+            }
+            case ERROR, ESCALATION -> createErrorOrEscalationEndEventRule(endEvent, inFlow);
+            case SIGNAL -> {
+              GrooveNode processInstance = deleteIncomingEndEventToken(process, inFlow);
+              GrooveNode signalRunning = ruleBuilder.contextNode(TYPE_RUNNING);
+              ruleBuilder.contextEdge(STATE, processInstance, signalRunning);
+              createSignalThrowRulePart(endEvent.getEventDefinition());
+            }
+          }
 
-              ruleBuilder.buildRule();
-            });
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createErrorOrEscalationEndEventRule(EndEvent endEvent, SequenceFlow inFlow) {
@@ -263,10 +262,9 @@ public class BPMNEventRuleGeneratorImpl implements BPMNEventRuleGenerator {
     // Only one can be present.
     matchingBoundaryEvent.ifPresent(
         boundaryEvent -> createErrorOrEscalationBoundaryEventRule(process, inFlow, boundaryEvent));
-    eSubProcessAndMatchingStartEvent.ifPresent(
-        bpmnEventSubprocessStartEventPair ->
-            createErrorOrEscalationStartEventSubprocessRule(
-                process, inFlow, bpmnEventSubprocessStartEventPair));
+    eSubProcessAndMatchingStartEvent.ifPresent(bpmnEventSubprocessStartEventPair ->
+        createErrorOrEscalationStartEventSubprocessRule(
+            process, inFlow, bpmnEventSubprocessStartEventPair));
   }
 
   private static String noMatchingErrorOrEscalationCatchEventFoundFor(EndEvent errorEndEvent) {
@@ -314,16 +312,15 @@ public class BPMNEventRuleGeneratorImpl implements BPMNEventRuleGenerator {
     List<Pair<BPMNEventSubprocess, List<StartEvent>>> startEventsPerEventSubprocess =
         process
             .eventSubprocesses()
-            .map(
-                bpmnEventSubprocess -> {
-                  List<StartEvent> matchingStartEvents =
-                      bpmnEventSubprocess.getStartEvents().stream()
-                          .filter(startEvent -> errorOrEscalationEventsMatch(endEvent, startEvent))
-                          .toList();
-                  return matchingStartEvents.isEmpty()
-                      ? null
-                      : Pair.of(bpmnEventSubprocess, matchingStartEvents);
-                })
+            .map(bpmnEventSubprocess -> {
+              List<StartEvent> matchingStartEvents =
+                  bpmnEventSubprocess.getStartEvents().stream()
+                      .filter(startEvent -> errorOrEscalationEventsMatch(endEvent, startEvent))
+                      .toList();
+              return matchingStartEvents.isEmpty()
+                  ? null
+                  : Pair.of(bpmnEventSubprocess, matchingStartEvents);
+            })
             .filter(Objects::nonNull)
             .toList();
     if (startEventsPerEventSubprocess.size() > 1) {
@@ -501,41 +498,40 @@ public class BPMNEventRuleGeneratorImpl implements BPMNEventRuleGenerator {
 
     collaboration
         .getIncomingMessageFlows(intermediateCatchEvent)
-        .forEach(
-            messageFlow -> {
-              ruleBuilder.startRule(
-                  createCatchMessageRuleName(messageFlow, intermediateCatchEvent, collaboration));
+        .forEach(messageFlow -> {
+          ruleBuilder.startRule(
+              createCatchMessageRuleName(messageFlow, intermediateCatchEvent, collaboration));
 
-              GrooveNode processInstance =
-                  addTokensForOutgoingFlowsToRunningInstance(
-                      intermediateCatchEvent, process, ruleBuilder);
-              if (intermediateCatchEvent.getIncomingFlows().count() != 1) {
-                // current restriction, again we would need implicit exclusive gateway.
-                throw new BPMNRuntimeException(
-                    "Intermediate message catch events are only allowed to have one incoming "
-                        + "sequence flow!");
-              }
-              //noinspection OptionalGetWithoutIsPresent Size of the stream must be 1.
-              SequenceFlow incFlow = intermediateCatchEvent.getIncomingFlows().findFirst().get();
-              // Consume incoming token
-              if (incFlow.getSource().isExclusiveEventBasedGateway()) {
-                deleteFlowNodeToken(ruleBuilder, processInstance, incFlow.getSource());
-              } else {
-                deleteSequenceFlowToken(ruleBuilder, processInstance, incFlow);
-              }
-              // Consume incoming message.
-              final GrooveNode deletedMessage =
-                  deleteMessageToProcessInstanceWithPosition(
-                      ruleBuilder, processInstance, messageFlow.getNameOrDescriptiveName());
-              // Delete all other incoming messages.
-              final GrooveNode forAll = ruleBuilder.contextNode(FORALL);
-              GrooveNode message = ruleBuilder.deleteNode(TYPE_MESSAGE);
-              ruleBuilder.deleteEdge(MESSAGES, processInstance, message);
-              ruleBuilder.contextEdge(AT, message, forAll);
-              ruleBuilder.contextEdge(UNEQUALS, message, deletedMessage);
+          GrooveNode processInstance =
+              addTokensForOutgoingFlowsToRunningInstance(
+                  intermediateCatchEvent, process, ruleBuilder);
+          if (intermediateCatchEvent.getIncomingFlows().count() != 1) {
+            // current restriction, again we would need implicit exclusive gateway.
+            throw new BPMNRuntimeException(
+                "Intermediate message catch events are only allowed to have one incoming "
+                    + "sequence flow!");
+          }
+          //noinspection OptionalGetWithoutIsPresent Size of the stream must be 1.
+          SequenceFlow incFlow = intermediateCatchEvent.getIncomingFlows().findFirst().get();
+          // Consume incoming token
+          if (incFlow.getSource().isExclusiveEventBasedGateway()) {
+            deleteFlowNodeToken(ruleBuilder, processInstance, incFlow.getSource());
+          } else {
+            deleteSequenceFlowToken(ruleBuilder, processInstance, incFlow);
+          }
+          // Consume incoming message.
+          final GrooveNode deletedMessage =
+              deleteMessageToProcessInstanceWithPosition(
+                  ruleBuilder, processInstance, messageFlow.getNameOrDescriptiveName());
+          // Delete all other incoming messages.
+          final GrooveNode forAll = ruleBuilder.contextNode(FORALL);
+          GrooveNode message = ruleBuilder.deleteNode(TYPE_MESSAGE);
+          ruleBuilder.deleteEdge(MESSAGES, processInstance, message);
+          ruleBuilder.contextEdge(AT, message, forAll);
+          ruleBuilder.contextEdge(UNEQUALS, message, deletedMessage);
 
-              ruleBuilder.buildRule();
-            });
+          ruleBuilder.buildRule();
+        });
   }
 
   private String createCatchMessageRuleName(
@@ -609,16 +605,14 @@ public class BPMNEventRuleGeneratorImpl implements BPMNEventRuleGenerator {
     GrooveNode processInstance = contextProcessInstance(process, ruleBuilder);
     intermediateThrowEvent
         .getIncomingFlows()
-        .forEach(
-            sf -> {
-              deleteSequenceFlowToken(ruleBuilder, processInstance, sf);
-              // Add outgoing flows for corresponding link events.
-              findMatchingLinkCatchEvents(intermediateThrowEvent, process)
-                  .forEach(
-                      matchingLinkCatchEvent ->
-                          addOutgoingTokensForFlowNodeToProcessInstance(
-                              matchingLinkCatchEvent, ruleBuilder, processInstance));
-            });
+        .forEach(sf -> {
+          deleteSequenceFlowToken(ruleBuilder, processInstance, sf);
+          // Add outgoing flows for corresponding link events.
+          findMatchingLinkCatchEvents(intermediateThrowEvent, process)
+              .forEach(matchingLinkCatchEvent ->
+                  addOutgoingTokensForFlowNodeToProcessInstance(
+                      matchingLinkCatchEvent, ruleBuilder, processInstance));
+        });
 
     ruleBuilder.buildRule();
   }
@@ -715,20 +709,19 @@ public class BPMNEventRuleGeneratorImpl implements BPMNEventRuleGenerator {
       catchSignalEvent
           .getIncomingFlows()
           .filter(distinctByKey(SequenceFlow::getDescriptiveName))
-          .forEach(
-              inFlow -> {
-                String position;
-                if (inFlow.getSource().isExclusiveEventBasedGateway()) {
-                  position = inFlow.getSource().getName();
-                } else {
-                  position = inFlow.getDescriptiveName();
-                }
-                GrooveNode token = ruleBuilder.deleteNode(TYPE_TOKEN);
-                ruleBuilder.contextEdge(AT, token, forAll);
-                ruleBuilder.deleteEdge(TOKENS, processInstance, token);
-                ruleBuilder.deleteEdge(
-                    POSITION, token, ruleBuilder.contextNode(createStringNodeLabel(position)));
-              });
+          .forEach(inFlow -> {
+            String position;
+            if (inFlow.getSource().isExclusiveEventBasedGateway()) {
+              position = inFlow.getSource().getName();
+            } else {
+              position = inFlow.getDescriptiveName();
+            }
+            GrooveNode token = ruleBuilder.deleteNode(TYPE_TOKEN);
+            ruleBuilder.contextEdge(AT, token, forAll);
+            ruleBuilder.deleteEdge(TOKENS, processInstance, token);
+            ruleBuilder.deleteEdge(
+                POSITION, token, ruleBuilder.contextNode(createStringNodeLabel(position)));
+          });
       addOutgoingTokensForFlowNodeWithNestedRuleQuantifier(
           catchSignalEvent, forAll, processInstance);
     }
@@ -738,16 +731,15 @@ public class BPMNEventRuleGeneratorImpl implements BPMNEventRuleGenerator {
       Event event, GrooveNode nestedRuleQuantifier, GrooveNode processInstance) {
     event
         .getOutgoingFlows()
-        .forEach(
-            outFlow -> {
-              GrooveNode newToken = ruleBuilder.addNode(TYPE_TOKEN);
-              ruleBuilder.contextEdge(AT, newToken, nestedRuleQuantifier);
-              ruleBuilder.addEdge(TOKENS, processInstance, newToken);
-              ruleBuilder.addEdge(
-                  POSITION,
-                  newToken,
-                  ruleBuilder.contextNode(createStringNodeLabel(outFlow.getDescriptiveName())));
-            });
+        .forEach(outFlow -> {
+          GrooveNode newToken = ruleBuilder.addNode(TYPE_TOKEN);
+          ruleBuilder.contextEdge(AT, newToken, nestedRuleQuantifier);
+          ruleBuilder.addEdge(TOKENS, processInstance, newToken);
+          ruleBuilder.addEdge(
+              POSITION,
+              newToken,
+              ruleBuilder.contextNode(createStringNodeLabel(outFlow.getDescriptiveName())));
+        });
   }
 
   private void createSignalThrowInstantiateRulePart(

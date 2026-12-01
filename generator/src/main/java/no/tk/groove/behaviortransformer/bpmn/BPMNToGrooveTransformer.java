@@ -34,50 +34,45 @@ public class BPMNToGrooveTransformer extends GrooveTransformer<BPMNCollaboration
     startGraphBuilder.name(collaboration.getName());
 
     collaboration.getParticipants().stream()
-        .filter(
-            process ->
-                process.getStartEvents().stream()
-                    .anyMatch(startEvent -> startEvent.getType() == StartEventType.NONE))
-        .forEach(
-            process -> {
-              GrooveNode processInstance =
-                  new GrooveNode(BPMNToGrooveTransformerConstants.TYPE_PROCESS_SNAPSHOT);
-              GrooveNode processName = new GrooveNode(createStringNodeLabel(process.getName()));
-              startGraphBuilder.addEdge(
-                  BPMNToGrooveTransformerConstants.NAME, processInstance, processName);
-              GrooveNode running = new GrooveNode(BPMNToGrooveTransformerConstants.TYPE_RUNNING);
-              startGraphBuilder.addEdge(
-                  BPMNToGrooveTransformerConstants.STATE, processInstance, running);
-              addStartTokens(startGraphBuilder, process, processInstance);
-            });
+        .filter(process ->
+            process.getStartEvents().stream()
+                .anyMatch(startEvent -> startEvent.getType() == StartEventType.NONE))
+        .forEach(process -> {
+          GrooveNode processInstance =
+              new GrooveNode(BPMNToGrooveTransformerConstants.TYPE_PROCESS_SNAPSHOT);
+          GrooveNode processName = new GrooveNode(createStringNodeLabel(process.getName()));
+          startGraphBuilder.addEdge(
+              BPMNToGrooveTransformerConstants.NAME, processInstance, processName);
+          GrooveNode running = new GrooveNode(BPMNToGrooveTransformerConstants.TYPE_RUNNING);
+          startGraphBuilder.addEdge(
+              BPMNToGrooveTransformerConstants.STATE, processInstance, running);
+          addStartTokens(startGraphBuilder, process, processInstance);
+        });
   }
 
   private void addStartTokens(
       GrooveGraphBuilder startGraphBuilder, BPMNProcess process, GrooveNode processInstance) {
     process
         .getStartEvents()
-        .forEach(
-            startEvent -> {
-              if (startEvent.getType() == StartEventType.NONE) {
-                addTokenToEachOutgoingFlow(startGraphBuilder, processInstance, startEvent);
-              }
-            });
+        .forEach(startEvent -> {
+          if (startEvent.getType() == StartEventType.NONE) {
+            addTokenToEachOutgoingFlow(startGraphBuilder, processInstance, startEvent);
+          }
+        });
   }
 
   private void addTokenToEachOutgoingFlow(
       GrooveGraphBuilder startGraphBuilder, GrooveNode processInstance, StartEvent startEvent) {
     startEvent
         .getOutgoingFlows()
-        .forEach(
-            incFlow -> {
-              GrooveNode token = new GrooveNode(BPMNToGrooveTransformerConstants.TYPE_TOKEN);
-              GrooveNode tokenName =
-                  new GrooveNode(createStringNodeLabel(incFlow.getDescriptiveName()));
-              startGraphBuilder.addEdge(
-                  BPMNToGrooveTransformerConstants.POSITION, token, tokenName);
-              startGraphBuilder.addEdge(
-                  BPMNToGrooveTransformerConstants.TOKENS, processInstance, token);
-            });
+        .forEach(incFlow -> {
+          GrooveNode token = new GrooveNode(BPMNToGrooveTransformerConstants.TYPE_TOKEN);
+          GrooveNode tokenName =
+              new GrooveNode(createStringNodeLabel(incFlow.getDescriptiveName()));
+          startGraphBuilder.addEdge(BPMNToGrooveTransformerConstants.POSITION, token, tokenName);
+          startGraphBuilder.addEdge(
+              BPMNToGrooveTransformerConstants.TOKENS, processInstance, token);
+        });
   }
 
   @Override

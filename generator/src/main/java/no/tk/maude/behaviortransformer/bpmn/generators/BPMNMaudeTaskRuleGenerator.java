@@ -47,29 +47,27 @@ public class BPMNMaudeTaskRuleGenerator implements BPMNToMaudeTransformerHelper 
 
   private void createBoundaryEventRules(AbstractBPMNProcess process, AbstractTask task) {
     task.getBoundaryEvents()
-        .forEach(
-            boundaryEvent -> {
-              switch (boundaryEvent.getType()) {
-                case NONE, TIMER ->
-                    createTaskBoundaryEventRule(process, task, boundaryEvent, _ -> {}); // NOOP
-                case MESSAGE -> createTaskMessageBoundaryEventRule(process, task, boundaryEvent);
-                case SIGNAL -> {
-                  // Handled in the throw rule part.
-                }
-                default ->
-                    throw new IllegalStateException("Unexpected value: " + boundaryEvent.getType());
-              }
-            });
+        .forEach(boundaryEvent -> {
+          switch (boundaryEvent.getType()) {
+            case NONE, TIMER ->
+                createTaskBoundaryEventRule(process, task, boundaryEvent, _ -> {}); // NOOP
+            case MESSAGE -> createTaskMessageBoundaryEventRule(process, task, boundaryEvent);
+            case SIGNAL -> {
+              // Handled in the throw rule part.
+            }
+            default ->
+                throw new IllegalStateException("Unexpected value: " + boundaryEvent.getType());
+          }
+        });
   }
 
   private void createTaskMessageBoundaryEventRule(
       AbstractBPMNProcess process, AbstractTask task, BoundaryEvent boundaryEvent) {
     getCollaboration()
         .getIncomingMessageFlows(boundaryEvent)
-        .forEach(
-            messageFlow ->
-                createTaskBoundaryEventRule(
-                    process, task, boundaryEvent, _ -> addMessageConsumption(messageFlow)));
+        .forEach(messageFlow ->
+            createTaskBoundaryEventRule(
+                process, task, boundaryEvent, _ -> addMessageConsumption(messageFlow)));
   }
 
   private void createTaskBoundaryEventRule(

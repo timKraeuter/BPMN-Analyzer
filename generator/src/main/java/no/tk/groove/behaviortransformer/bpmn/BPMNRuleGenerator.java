@@ -81,13 +81,12 @@ public class BPMNRuleGenerator {
   public void generateRules() {
     collaboration
         .getParticipants()
-        .forEach(
-            process -> {
-              if (!visitedProcessModels.contains(process)) {
-                visitedProcessModels.add(process);
-                generateRulesForProcess(process);
-              }
-            });
+        .forEach(process -> {
+          if (!visitedProcessModels.contains(process)) {
+            visitedProcessModels.add(process);
+            generateRulesForProcess(process);
+          }
+        });
   }
 
   public void generateRulesForProcess(AbstractBPMNProcess process) {
