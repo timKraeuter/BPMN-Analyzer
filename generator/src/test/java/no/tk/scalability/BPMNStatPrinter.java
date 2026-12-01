@@ -17,29 +17,27 @@ public class BPMNStatPrinter {
   public static void printStats(Path folder) throws IOException {
     System.out.println("modelName;gateways;flowNodes;sequenceFlows;flowElements");
     try (Stream<Path> files = Files.walk(folder)) {
-      files.forEach(
-          bpmnFile -> {
-            String fileName = bpmnFile.getFileName().toString();
-            if (fileName.endsWith(".bpmn")) {
-              BpmnModelInstance bpmnModelInstance = Bpmn.readModelFromFile(bpmnFile.toFile());
-              int numberOfFlowNodes =
-                  bpmnModelInstance.getModelElementsByType(FlowNode.class).size();
-              int numberOfSequenceFlows =
-                  bpmnModelInstance.getModelElementsByType(SequenceFlow.class).size();
-              int numberOfFlowElements =
-                  bpmnModelInstance.getModelElementsByType(FlowElement.class).size();
-              int numberOfGateways = bpmnModelInstance.getModelElementsByType(Gateway.class).size();
+      files.forEach(bpmnFile -> {
+        String fileName = bpmnFile.getFileName().toString();
+        if (fileName.endsWith(".bpmn")) {
+          BpmnModelInstance bpmnModelInstance = Bpmn.readModelFromFile(bpmnFile.toFile());
+          int numberOfFlowNodes = bpmnModelInstance.getModelElementsByType(FlowNode.class).size();
+          int numberOfSequenceFlows =
+              bpmnModelInstance.getModelElementsByType(SequenceFlow.class).size();
+          int numberOfFlowElements =
+              bpmnModelInstance.getModelElementsByType(FlowElement.class).size();
+          int numberOfGateways = bpmnModelInstance.getModelElementsByType(Gateway.class).size();
 
-              // modelName;numberOfGateways;numberOfFlowNodes;numberOfSequenceFlows;numberOfFlowElements
-              System.out.printf(
-                  "%s;%s;%s;%s;%s%n",
-                  fileName,
-                  numberOfGateways,
-                  numberOfFlowNodes,
-                  numberOfSequenceFlows,
-                  numberOfFlowElements);
-            }
-          });
+          // modelName;numberOfGateways;numberOfFlowNodes;numberOfSequenceFlows;numberOfFlowElements
+          System.out.printf(
+              "%s;%s;%s;%s;%s%n",
+              fileName,
+              numberOfGateways,
+              numberOfFlowNodes,
+              numberOfSequenceFlows,
+              numberOfFlowElements);
+        }
+      });
     }
   }
 }

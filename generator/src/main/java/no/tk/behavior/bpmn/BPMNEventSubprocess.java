@@ -30,18 +30,17 @@ public class BPMNEventSubprocess extends AbstractBPMNProcess {
 
   public Set<StartEvent> getStartEvents() {
     return this.flowNodes()
-        .map(
-            flowNode -> {
-              ValueWrapper<StartEvent> valueWrapper = new ValueWrapper<>();
-              flowNode.accept(
-                  new DoNothingFlowNodeVisitor() {
-                    @Override
-                    public void handle(StartEvent startEvent) {
-                      valueWrapper.setValue(startEvent);
-                    }
-                  });
-              return valueWrapper.getValueIfExists();
-            })
+        .map(flowNode -> {
+          ValueWrapper<StartEvent> valueWrapper = new ValueWrapper<>();
+          flowNode.accept(
+              new DoNothingFlowNodeVisitor() {
+                @Override
+                public void handle(StartEvent startEvent) {
+                  valueWrapper.setValue(startEvent);
+                }
+              });
+          return valueWrapper.getValueIfExists();
+        })
         .filter(Objects::nonNull)
         .collect(Collectors.toCollection(LinkedHashSet::new));
   }

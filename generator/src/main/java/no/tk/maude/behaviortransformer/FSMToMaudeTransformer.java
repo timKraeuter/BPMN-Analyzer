@@ -87,15 +87,14 @@ red modelCheck(initial, ${ltlQuery}) .\r
 
   private String makeAtomicPropositions() {
     return this.atomicPropositions.stream()
-        .map(
-            proposition ->
-                String.format(
-                    "op %s : Oid -> Prop .\r\n    eq < X : FSM | name : \"%s\", state : \"%s\" > C |= %s"
-                        + "(X) = true .",
-                    proposition.getName(),
-                    finiteStateMachine.getName(),
-                    proposition.getState().getName(),
-                    proposition.getName()))
+        .map(proposition ->
+            String.format(
+                "op %s : Oid -> Prop .\r\n    eq < X : FSM | name : \"%s\", state : \"%s\" > C |= %s"
+                    + "(X) = true .",
+                proposition.getName(),
+                finiteStateMachine.getName(),
+                proposition.getState().getName(),
+                proposition.getName()))
         .collect(Collectors.joining("\r\n    "));
   }
 

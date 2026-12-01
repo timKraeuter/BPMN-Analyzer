@@ -66,36 +66,33 @@ public class FSMToGrooveTransformer extends GrooveTransformer<FiniteStateMachine
   public void generateRules(FiniteStateMachine finiteStateMachine, GrooveRuleBuilder ruleBuilder) {
     finiteStateMachine
         .getTransitions()
-        .forEach(
-            transition -> {
-              ruleBuilder.startRule(transition.getName());
+        .forEach(transition -> {
+          ruleBuilder.startRule(transition.getName());
 
-              final GrooveNode stateMachine = ruleBuilder.contextNode(TYPE_STATE_MACHINE_SNAPSHOT);
-              ruleBuilder.contextEdge(
-                  NAME,
-                  stateMachine,
-                  ruleBuilder.contextNode(
-                      GrooveTransformerHelper.createStringNodeLabel(finiteStateMachine.getName())));
+          final GrooveNode stateMachine = ruleBuilder.contextNode(TYPE_STATE_MACHINE_SNAPSHOT);
+          ruleBuilder.contextEdge(
+              NAME,
+              stateMachine,
+              ruleBuilder.contextNode(
+                  GrooveTransformerHelper.createStringNodeLabel(finiteStateMachine.getName())));
 
-              final GrooveNode previousState = ruleBuilder.deleteNode(TYPE_STATE);
-              ruleBuilder.contextEdge(
-                  NAME,
-                  previousState,
-                  ruleBuilder.contextNode(
-                      GrooveTransformerHelper.createStringNodeLabel(
-                          transition.getSource().getName())));
-              ruleBuilder.deleteEdge(CURRENT_STATE, stateMachine, previousState);
+          final GrooveNode previousState = ruleBuilder.deleteNode(TYPE_STATE);
+          ruleBuilder.contextEdge(
+              NAME,
+              previousState,
+              ruleBuilder.contextNode(
+                  GrooveTransformerHelper.createStringNodeLabel(transition.getSource().getName())));
+          ruleBuilder.deleteEdge(CURRENT_STATE, stateMachine, previousState);
 
-              final GrooveNode newState = ruleBuilder.addNode(TYPE_STATE);
-              ruleBuilder.contextEdge(
-                  NAME,
-                  newState,
-                  ruleBuilder.contextNode(
-                      GrooveTransformerHelper.createStringNodeLabel(
-                          transition.getTarget().getName())));
-              ruleBuilder.addEdge(CURRENT_STATE, stateMachine, newState);
+          final GrooveNode newState = ruleBuilder.addNode(TYPE_STATE);
+          ruleBuilder.contextEdge(
+              NAME,
+              newState,
+              ruleBuilder.contextNode(
+                  GrooveTransformerHelper.createStringNodeLabel(transition.getTarget().getName())));
+          ruleBuilder.addEdge(CURRENT_STATE, stateMachine, newState);
 
-              ruleBuilder.buildRule();
-            });
+          ruleBuilder.buildRule();
+        });
   }
 }

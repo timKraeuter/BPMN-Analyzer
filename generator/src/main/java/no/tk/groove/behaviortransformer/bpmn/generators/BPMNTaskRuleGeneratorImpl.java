@@ -75,17 +75,14 @@ public class BPMNTaskRuleGeneratorImpl implements BPMNTaskRuleGenerator {
       // Should only be able to start when one message is present.
       collaboration
           .getIncomingMessageFlows(receiveTask)
-          .forEach(
-              messageFlow ->
-                  createStartTaskRule(
-                      process,
-                      receiveTask,
-                      incomingFlow,
-                      processInstance ->
-                          deleteMessageToProcessInstanceWithPosition(
-                              ruleBuilder,
-                              processInstance,
-                              messageFlow.getNameOrDescriptiveName())));
+          .forEach(messageFlow ->
+              createStartTaskRule(
+                  process,
+                  receiveTask,
+                  incomingFlow,
+                  processInstance ->
+                      deleteMessageToProcessInstanceWithPosition(
+                          ruleBuilder, processInstance, messageFlow.getNameOrDescriptiveName())));
     }
   }
 
@@ -93,18 +90,17 @@ public class BPMNTaskRuleGeneratorImpl implements BPMNTaskRuleGenerator {
       AbstractBPMNProcess process, ReceiveTask receiveTask, SequenceFlow incomingFlow) {
     collaboration
         .getIncomingMessageFlows(receiveTask)
-        .forEach(
-            messageFlow -> {
-              ruleBuilder.startRule(
-                  getFlowNodeRuleName(receiveTask, incomingFlow.getNameOrIDIfEmpty()) + START);
-              GrooveNode processInstance = contextProcessInstance(process, ruleBuilder);
-              deleteMessageToProcessInstanceWithPosition(
-                  ruleBuilder, processInstance, messageFlow.getNameOrDescriptiveName());
-              addFlowNodeToken(ruleBuilder, processInstance, receiveTask);
-              // Consume the token at the event-based gateway.
-              deleteFlowNodeToken(ruleBuilder, processInstance, incomingFlow.getSource());
-              ruleBuilder.buildRule();
-            });
+        .forEach(messageFlow -> {
+          ruleBuilder.startRule(
+              getFlowNodeRuleName(receiveTask, incomingFlow.getNameOrIDIfEmpty()) + START);
+          GrooveNode processInstance = contextProcessInstance(process, ruleBuilder);
+          deleteMessageToProcessInstanceWithPosition(
+              ruleBuilder, processInstance, messageFlow.getNameOrDescriptiveName());
+          addFlowNodeToken(ruleBuilder, processInstance, receiveTask);
+          // Consume the token at the event-based gateway.
+          deleteFlowNodeToken(ruleBuilder, processInstance, incomingFlow.getSource());
+          ruleBuilder.buildRule();
+        });
   }
 
   void createTaskRulesForProcess(
@@ -123,31 +119,29 @@ public class BPMNTaskRuleGeneratorImpl implements BPMNTaskRuleGenerator {
 
   private void createBoundaryEventRules(AbstractBPMNProcess process, AbstractTask task) {
     task.getBoundaryEvents()
-        .forEach(
-            boundaryEvent -> {
-              switch (boundaryEvent.getType()) {
-                case NONE, TIMER -> createBoundaryEventRule(process, boundaryEvent, task, _ -> {});
-                case MESSAGE ->
-                    collaboration
-                        .getIncomingMessageFlows(boundaryEvent)
-                        .forEach(
-                            messageFlow ->
-                                createBoundaryEventRule(
-                                    process,
-                                    boundaryEvent,
-                                    task,
-                                    processInstance ->
-                                        deleteMessageToProcessInstanceWithPosition(
-                                            ruleBuilder,
-                                            processInstance,
-                                            messageFlow.getNameOrDescriptiveName())));
-                case SIGNAL -> {
-                  // Handled in the throw rule part.
-                }
-                default ->
-                    throw new IllegalStateException("Unexpected value: " + boundaryEvent.getType());
-              }
-            });
+        .forEach(boundaryEvent -> {
+          switch (boundaryEvent.getType()) {
+            case NONE, TIMER -> createBoundaryEventRule(process, boundaryEvent, task, _ -> {});
+            case MESSAGE ->
+                collaboration
+                    .getIncomingMessageFlows(boundaryEvent)
+                    .forEach(messageFlow ->
+                        createBoundaryEventRule(
+                            process,
+                            boundaryEvent,
+                            task,
+                            processInstance ->
+                                deleteMessageToProcessInstanceWithPosition(
+                                    ruleBuilder,
+                                    processInstance,
+                                    messageFlow.getNameOrDescriptiveName())));
+            case SIGNAL -> {
+              // Handled in the throw rule part.
+            }
+            default ->
+                throw new IllegalStateException("Unexpected value: " + boundaryEvent.getType());
+          }
+        });
   }
 
   private void createBoundaryEventRule(

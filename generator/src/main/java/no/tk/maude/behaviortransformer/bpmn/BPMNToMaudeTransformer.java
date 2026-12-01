@@ -212,21 +212,19 @@ ${finalQuery} .\r
     AtomicLong oidCounter = new AtomicLong(0);
     String processes =
         collaboration.getParticipants().stream()
-            .filter(
-                process ->
-                    process.getStartEvents().stream()
-                        .anyMatch(startEvent -> startEvent.getType() == StartEventType.NONE))
-            .map(
-                process -> {
-                  MaudeObject maudeObject =
-                      createProcessSnapshotObjectNoSubProcessAndSignals(
-                          process,
-                          String.format(
-                              BPMNToMaudeTransformerConstants.ENQUOTE_FORMAT,
-                              oidCounter.getAndIncrement()),
-                          this.createStartTokens(process));
-                  return maudeObject.generateObjectString();
-                })
+            .filter(process ->
+                process.getStartEvents().stream()
+                    .anyMatch(startEvent -> startEvent.getType() == StartEventType.NONE))
+            .map(process -> {
+              MaudeObject maudeObject =
+                  createProcessSnapshotObjectNoSubProcessAndSignals(
+                      process,
+                      String.format(
+                          BPMNToMaudeTransformerConstants.ENQUOTE_FORMAT,
+                          oidCounter.getAndIncrement()),
+                      this.createStartTokens(process));
+              return maudeObject.generateObjectString();
+            })
             .collect(Collectors.joining(BPMNToMaudeTransformerConstants.NEW_LINE));
     return ruleBuilder
         .createBPMNSystem(processes, BPMNToMaudeTransformerConstants.NONE)

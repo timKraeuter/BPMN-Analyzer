@@ -56,13 +56,12 @@ public class FileTestHelper {
       // First check if the folders have files with the same name.
       assertThat(actualFileNamesToFile.keySet(), is(expectedFileNamesToFile.keySet()));
       // Check each individual file.
-      expectedFileNamesToFile.forEach(
-          (expectedFileName, expectedFile) -> {
-            if (!fileNameFilter.apply(expectedFileName)) {
-              Path actualFile = actualFileNamesToFile.get(expectedFileName);
-              testFileEquals(expectedFile, actualFile);
-            }
-          });
+      expectedFileNamesToFile.forEach((expectedFileName, expectedFile) -> {
+        if (!fileNameFilter.apply(expectedFileName)) {
+          Path actualFile = actualFileNamesToFile.get(expectedFileName);
+          testFileEquals(expectedFile, actualFile);
+        }
+      });
     }
   }
 

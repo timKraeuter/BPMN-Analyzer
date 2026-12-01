@@ -38,15 +38,12 @@ public abstract class AbstractBPMNProcess {
   public Stream<BPMNProcess> allSubProcesses() {
     final LinkedHashSet<BPMNProcess> subProcesses = new LinkedHashSet<>();
     flowNodes()
-        .forEach(
-            flowNode ->
-                flowNode.accept(
-                    new CallActivityFlowNodeVisitor(
-                        callAct -> {
-                          subProcesses.add(callAct.getSubProcessModel());
-                          subProcesses.addAll(
-                              callAct.getSubProcessModel().allSubProcesses().toList());
-                        })));
+        .forEach(flowNode ->
+            flowNode.accept(
+                new CallActivityFlowNodeVisitor(callAct -> {
+                  subProcesses.add(callAct.getSubProcessModel());
+                  subProcesses.addAll(callAct.getSubProcessModel().allSubProcesses().toList());
+                })));
     return subProcesses.stream();
   }
 
