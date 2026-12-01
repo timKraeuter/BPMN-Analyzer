@@ -49,35 +49,32 @@ public class BPMNGatewayRuleGeneratorImpl implements BPMNGatewayRuleGenerator {
       AbstractBPMNProcess process, ExclusiveGateway exclusiveGateway) {
     exclusiveGateway
         .getIncomingFlows()
-        .forEach(
-            inFlow -> {
-              String oldTokenPosition = inFlow.getDescriptiveName();
-              exclusiveGateway
-                  .getOutgoingFlows()
-                  .forEach(
-                      outFlow -> {
-                        String ruleName =
-                            this.getExclusiveGatewayRuleName(exclusiveGateway, inFlow, outFlow);
-                        String newTokenPosition = outFlow.getDescriptiveName();
-                        createExclusiveGatewayRule(
-                            process, ruleBuilder, ruleName, oldTokenPosition, newTokenPosition);
-                      });
-            });
+        .forEach(inFlow -> {
+          String oldTokenPosition = inFlow.getDescriptiveName();
+          exclusiveGateway
+              .getOutgoingFlows()
+              .forEach(outFlow -> {
+                String ruleName =
+                    this.getExclusiveGatewayRuleName(exclusiveGateway, inFlow, outFlow);
+                String newTokenPosition = outFlow.getDescriptiveName();
+                createExclusiveGatewayRule(
+                    process, ruleBuilder, ruleName, oldTokenPosition, newTokenPosition);
+              });
+        });
     // No incoming flows means we expect a token sitting at the gateway.
     if (exclusiveGateway.getIncomingFlows().findAny().isEmpty()) {
       exclusiveGateway
           .getOutgoingFlows()
-          .forEach(
-              outFlow -> {
-                String newTokenPosition = outFlow.getDescriptiveName();
-                String ruleName = this.getExclusiveGatewayRuleName(exclusiveGateway, null, outFlow);
-                createExclusiveGatewayRule(
-                    process,
-                    ruleBuilder,
-                    ruleName,
-                    getFlowNodePosition(exclusiveGateway),
-                    newTokenPosition);
-              });
+          .forEach(outFlow -> {
+            String newTokenPosition = outFlow.getDescriptiveName();
+            String ruleName = this.getExclusiveGatewayRuleName(exclusiveGateway, null, outFlow);
+            createExclusiveGatewayRule(
+                process,
+                ruleBuilder,
+                ruleName,
+                getFlowNodePosition(exclusiveGateway),
+                newTokenPosition);
+          });
     }
   }
 
@@ -107,20 +104,19 @@ public class BPMNGatewayRuleGeneratorImpl implements BPMNGatewayRuleGenerator {
     boolean implicitExclusiveGateway = eventBasedGateway.getIncomingFlows().count() > 1;
     eventBasedGateway
         .getIncomingFlows()
-        .forEach(
-            inFlow -> {
-              String ruleName =
-                  implicitExclusiveGateway
-                      ? (inFlow.getNameOrIDIfEmpty() + "_" + eventBasedGateway.getName())
-                      : eventBasedGateway.getName();
-              ruleBuilder.startRule(ruleName);
-              updateTokenPositionWhenRunning(
-                  process,
-                  inFlow.getDescriptiveName(),
-                  getFlowNodePosition(eventBasedGateway),
-                  ruleBuilder);
-              ruleBuilder.buildRule();
-            });
+        .forEach(inFlow -> {
+          String ruleName =
+              implicitExclusiveGateway
+                  ? (inFlow.getNameOrIDIfEmpty() + "_" + eventBasedGateway.getName())
+                  : eventBasedGateway.getName();
+          ruleBuilder.startRule(ruleName);
+          updateTokenPositionWhenRunning(
+              process,
+              inFlow.getDescriptiveName(),
+              getFlowNodePosition(eventBasedGateway),
+              ruleBuilder);
+          ruleBuilder.buildRule();
+        });
     // Effects the rules of the subsequent flow nodes!
     // Possible subsequent nodes: Message catch, Receive task, Signal catch, timer and condition.
     // We currently only implemented the first three.
@@ -175,13 +171,12 @@ public class BPMNGatewayRuleGeneratorImpl implements BPMNGatewayRuleGenerator {
             POSITION, newToken, ruleBuilder.contextNode(createStringNodeLabel(outFlowID)));
 
         StringBuilder stringBuilder = new StringBuilder();
-        branchGatewayOutFlows.forEach(
-            branchOutFlow -> {
-              String branchOutFlowID = branchOutFlow.getDescriptiveName();
-              final SequenceFlow correspondingInFlow = branchFlowsToInFlows.get(branchOutFlow);
-              deleteSequenceFlowToken(ruleBuilder, processInstance, correspondingInFlow);
-              stringBuilder.append(branchOutFlowID);
-            });
+        branchGatewayOutFlows.forEach(branchOutFlow -> {
+          String branchOutFlowID = branchOutFlow.getDescriptiveName();
+          final SequenceFlow correspondingInFlow = branchFlowsToInFlows.get(branchOutFlow);
+          deleteSequenceFlowToken(ruleBuilder, processInstance, correspondingInFlow);
+          stringBuilder.append(branchOutFlowID);
+        });
         GrooveNode decision = ruleBuilder.deleteNode(TYPE_DECISION);
         ruleBuilder.deleteEdge(DECISIONS, processInstance, decision);
         ruleBuilder.deleteEdge(
@@ -251,15 +246,14 @@ public class BPMNGatewayRuleGeneratorImpl implements BPMNGatewayRuleGenerator {
         }
 
         StringBuilder stringBuilder = new StringBuilder();
-        outFlows.forEach(
-            outFlow -> {
-              String outFlowID = outFlow.getDescriptiveName();
-              GrooveNode newToken = ruleBuilder.addNode(TYPE_TOKEN);
-              ruleBuilder.addEdge(TOKENS, processInstance, newToken);
-              ruleBuilder.addEdge(
-                  POSITION, newToken, ruleBuilder.contextNode(createStringNodeLabel(outFlowID)));
-              stringBuilder.append(outFlowID);
-            });
+        outFlows.forEach(outFlow -> {
+          String outFlowID = outFlow.getDescriptiveName();
+          GrooveNode newToken = ruleBuilder.addNode(TYPE_TOKEN);
+          ruleBuilder.addEdge(TOKENS, processInstance, newToken);
+          ruleBuilder.addEdge(
+              POSITION, newToken, ruleBuilder.contextNode(createStringNodeLabel(outFlowID)));
+          stringBuilder.append(outFlowID);
+        });
         GrooveNode decision = ruleBuilder.addNode(TYPE_DECISION);
         ruleBuilder.addEdge(DECISIONS, processInstance, decision);
         ruleBuilder.addEdge(

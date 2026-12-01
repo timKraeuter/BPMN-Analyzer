@@ -67,14 +67,13 @@ public class BPMNModelBuilder {
     BpmnModelInstance clone = bpmnModelBuilder.build().clone();
     String lastStringId = bpmnModelBuilder.getCurrentId();
     long lastId = bpmnModelBuilder.idSequencer.get();
-    forkJoinPool.execute(
-        () -> {
-          FlowNode lastElement = clone.getModelElementById(lastStringId);
-          BpmnModelInstance instanceWithEndEvent =
-              lastElement.builder().endEvent(createID(lastId + 1)).done();
-          File file = new File(String.format("C:\\Source\\scalability/%03d.bpmn", blocks));
-          Bpmn.writeModelToFile(file, instanceWithEndEvent);
-        });
+    forkJoinPool.execute(() -> {
+      FlowNode lastElement = clone.getModelElementById(lastStringId);
+      BpmnModelInstance instanceWithEndEvent =
+          lastElement.builder().endEvent(createID(lastId + 1)).done();
+      File file = new File(String.format("C:\\Source\\scalability/%03d.bpmn", blocks));
+      Bpmn.writeModelToFile(file, instanceWithEndEvent);
+    });
   }
 
   public BPMNModelBuilder() {

@@ -64,17 +64,15 @@ public class BPMNCollaborationBuilder implements BPMNModelBuilder {
 
   private void findAndAddSubProcessIfPresent(FlowNode flowNode) {
     flowNode.accept(
-        new CallActivityFlowNodeVisitor(
-            callActivity -> {
-              BPMNProcess subProcessModel = callActivity.getSubProcessModel();
-              if (!subprocesses.contains(subProcessModel)
-                  || !participants.contains(subProcessModel)) {
-                subprocesses.add(subProcessModel);
-                subProcessModel
-                    .flowNodes()
-                    .forEach(BPMNCollaborationBuilder.this::findAndAddSubProcessIfPresent);
-              }
-            }));
+        new CallActivityFlowNodeVisitor(callActivity -> {
+          BPMNProcess subProcessModel = callActivity.getSubProcessModel();
+          if (!subprocesses.contains(subProcessModel) || !participants.contains(subProcessModel)) {
+            subprocesses.add(subProcessModel);
+            subProcessModel
+                .flowNodes()
+                .forEach(BPMNCollaborationBuilder.this::findAndAddSubProcessIfPresent);
+          }
+        }));
   }
 
   @Override

@@ -139,13 +139,12 @@ public class BPMNCollaboration implements Behavior {
     Set<BoundaryEvent> signalBoundaryCatchEvents = new LinkedHashSet<>();
     Set<BPMNProcess> seenProcesses = new HashSet<>();
     this.getParticipants()
-        .forEach(
-            process -> {
-              Pair<Set<Event>, Set<BoundaryEvent>> signalAndSignalBoundaryCatchEvents =
-                  findAllCorrespondingCatchEvents(process, eventDefinition, seenProcesses);
-              signalCatchEvents.addAll(signalAndSignalBoundaryCatchEvents.getLeft());
-              signalBoundaryCatchEvents.addAll(signalAndSignalBoundaryCatchEvents.getRight());
-            });
+        .forEach(process -> {
+          Pair<Set<Event>, Set<BoundaryEvent>> signalAndSignalBoundaryCatchEvents =
+              findAllCorrespondingCatchEvents(process, eventDefinition, seenProcesses);
+          signalCatchEvents.addAll(signalAndSignalBoundaryCatchEvents.getLeft());
+          signalBoundaryCatchEvents.addAll(signalAndSignalBoundaryCatchEvents.getRight());
+        });
     return Pair.of(signalCatchEvents, signalBoundaryCatchEvents);
   }
 
@@ -160,30 +159,27 @@ public class BPMNCollaboration implements Behavior {
 
     process
         .flowNodes()
-        .forEach(
-            flowNode ->
-                flowNode.accept(
-                    new SignalCatchEventCollectorFlowNodeVisitor(
-                        this,
-                        eventDefinition,
-                        signalCatchEvents,
-                        signalBoundaryCatchEvents,
-                        seenProcesses)));
+        .forEach(flowNode ->
+            flowNode.accept(
+                new SignalCatchEventCollectorFlowNodeVisitor(
+                    this,
+                    eventDefinition,
+                    signalCatchEvents,
+                    signalBoundaryCatchEvents,
+                    seenProcesses)));
     process
         .eventSubprocesses()
-        .forEach(
-            eventSubprocess ->
-                eventSubprocess
-                    .flowNodes()
-                    .forEach(
-                        flowNode ->
-                            flowNode.accept(
-                                new SignalCatchEventCollectorFlowNodeVisitor(
-                                    this,
-                                    eventDefinition,
-                                    signalCatchEvents,
-                                    signalBoundaryCatchEvents,
-                                    seenProcesses))));
+        .forEach(eventSubprocess ->
+            eventSubprocess
+                .flowNodes()
+                .forEach(flowNode ->
+                    flowNode.accept(
+                        new SignalCatchEventCollectorFlowNodeVisitor(
+                            this,
+                            eventDefinition,
+                            signalCatchEvents,
+                            signalBoundaryCatchEvents,
+                            seenProcesses))));
     return Pair.of(signalCatchEvents, signalBoundaryCatchEvents);
   }
 }

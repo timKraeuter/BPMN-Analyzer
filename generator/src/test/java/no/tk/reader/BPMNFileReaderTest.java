@@ -602,7 +602,7 @@ class BPMNFileReaderTest implements BPMNFileReaderTestHelper {
     BPMNCollaboration result =
         readModelFromResource(
             READER_TEST_PATH + "tasks.bpmn",
-            (name) -> {
+            name -> {
               if (name.equals("start")) {
                 return "startNameChanged";
               }

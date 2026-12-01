@@ -119,74 +119,71 @@ public class ActivityDiagramToGrooveTransformer extends GrooveTransformer<Activi
 
     activityDiagram
         .getNodes()
-        .forEach(
-            activityNode ->
-                activityNode.accept(
-                    new ActivityNodeVisitor() {
-                      @Override
-                      public void handle(DecisionNode decisionNode) {
-                        createDecisionNodeRules(decisionNode, ruleBuilder);
-                      }
+        .forEach(activityNode ->
+            activityNode.accept(
+                new ActivityNodeVisitor() {
+                  @Override
+                  public void handle(DecisionNode decisionNode) {
+                    createDecisionNodeRules(decisionNode, ruleBuilder);
+                  }
 
-                      @Override
-                      public void handle(ForkNode forkNode) {
-                        createForkNodeRule(forkNode, ruleBuilder);
-                      }
+                  @Override
+                  public void handle(ForkNode forkNode) {
+                    createForkNodeRule(forkNode, ruleBuilder);
+                  }
 
-                      @Override
-                      public void handle(InitialNode initialNode) {
-                        createInitialNodeRule(initialNode, ruleBuilder);
-                      }
+                  @Override
+                  public void handle(InitialNode initialNode) {
+                    createInitialNodeRule(initialNode, ruleBuilder);
+                  }
 
-                      @Override
-                      public void handle(JoinNode joinNode) {
-                        createJointNodeRule(joinNode, ruleBuilder);
-                      }
+                  @Override
+                  public void handle(JoinNode joinNode) {
+                    createJointNodeRule(joinNode, ruleBuilder);
+                  }
 
-                      @Override
-                      public void handle(MergeNode mergeNode) {
-                        createMergeNodeRules(mergeNode, ruleBuilder);
-                      }
+                  @Override
+                  public void handle(MergeNode mergeNode) {
+                    createMergeNodeRules(mergeNode, ruleBuilder);
+                  }
 
-                      @Override
-                      public void handle(OpaqueAction opaqueAction) {
-                        createOpaqueActionRules(opaqueAction, ruleBuilder);
-                      }
+                  @Override
+                  public void handle(OpaqueAction opaqueAction) {
+                    createOpaqueActionRules(opaqueAction, ruleBuilder);
+                  }
 
-                      @Override
-                      public void handle(ActivityFinalNode activityFinalNode) {
-                        createActivityFinalNodeRule(
-                            activityFinalNode, ruleBuilder, activityDiagram);
-                      }
-                    }));
+                  @Override
+                  public void handle(ActivityFinalNode activityFinalNode) {
+                    createActivityFinalNodeRule(activityFinalNode, ruleBuilder, activityDiagram);
+                  }
+                }));
   }
 
   private void createDecisionNodeRules(DecisionNode decisionNode, GrooveRuleBuilder ruleBuilder) {
     decisionNode
         .getOutgoingFlows()
-        .forEach(
-            controlFlow -> {
-              String targetName = controlFlow.getTarget().getName();
-              ruleBuilder.startRule(decisionNode.getName() + "_to_" + targetName);
+        .forEach(controlFlow -> {
+          String targetName = controlFlow.getTarget().getName();
+          ruleBuilder.startRule(decisionNode.getName() + "_to_" + targetName);
 
-              ActivityDiagramToGrooveTransformer.this.updateTokenPosition(
-                  decisionNode.getName(), targetName, ruleBuilder);
+          ActivityDiagramToGrooveTransformer.this.updateTokenPosition(
+              decisionNode.getName(), targetName, ruleBuilder);
 
-              // Guard
-              BooleanVariable guardIfExists = controlFlow.getGuardIfExists();
-              if (guardIfExists != null) {
-                GrooveNode guardVar =
-                    ActivityDiagramToGrooveTransformer.this.createContextVariableWithName(
-                        guardIfExists.getName(), ruleBuilder);
+          // Guard
+          BooleanVariable guardIfExists = controlFlow.getGuardIfExists();
+          if (guardIfExists != null) {
+            GrooveNode guardVar =
+                ActivityDiagramToGrooveTransformer.this.createContextVariableWithName(
+                    guardIfExists.getName(), ruleBuilder);
 
-                GrooveNode boolValue = ruleBuilder.contextNode(TYPE_BOOLEAN_VALUE);
-                ruleBuilder.contextEdge(VALUE, guardVar, boolValue);
-                GrooveNode trueValue = ruleBuilder.contextNode(TRUE);
-                ruleBuilder.contextEdge(VALUE, boolValue, trueValue);
-              }
+            GrooveNode boolValue = ruleBuilder.contextNode(TYPE_BOOLEAN_VALUE);
+            ruleBuilder.contextEdge(VALUE, guardVar, boolValue);
+            GrooveNode trueValue = ruleBuilder.contextNode(TRUE);
+            ruleBuilder.contextEdge(VALUE, boolValue, trueValue);
+          }
 
-              ruleBuilder.buildRule();
-            });
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createForkNodeRule(ForkNode forkNode, GrooveRuleBuilder ruleBuilder) {
@@ -201,16 +198,14 @@ public class ActivityDiagramToGrooveTransformer extends GrooveTransformer<Activi
 
     forkNode
         .getOutgoingFlows()
-        .forEach(
-            controlFlow -> {
-              GrooveNode forkedToken = ruleBuilder.addNode(TYPE_FORKED_TOKEN);
-              ruleBuilder.addEdge(BASE_TOKEN, forkedToken, token);
-              GrooveNode forkedTokenPosition =
-                  ruleBuilder.contextNode(
-                      GrooveTransformerHelper.createStringNodeLabel(
-                          controlFlow.getTarget().getName()));
-              ruleBuilder.addEdge(POSITION, forkedToken, forkedTokenPosition);
-            });
+        .forEach(controlFlow -> {
+          GrooveNode forkedToken = ruleBuilder.addNode(TYPE_FORKED_TOKEN);
+          ruleBuilder.addEdge(BASE_TOKEN, forkedToken, token);
+          GrooveNode forkedTokenPosition =
+              ruleBuilder.contextNode(
+                  GrooveTransformerHelper.createStringNodeLabel(controlFlow.getTarget().getName()));
+          ruleBuilder.addEdge(POSITION, forkedToken, forkedTokenPosition);
+        });
 
     ruleBuilder.buildRule();
   }
@@ -224,15 +219,14 @@ public class ActivityDiagramToGrooveTransformer extends GrooveTransformer<Activi
     String initialNodeName = initialNode.getName();
     initialNode
         .getOutgoingFlows()
-        .forEach(
-            controlFlow -> {
-              ruleBuilder.startRule(initialNodeName);
+        .forEach(controlFlow -> {
+          ruleBuilder.startRule(initialNodeName);
 
-              ActivityDiagramToGrooveTransformer.this.updateTokenPosition(
-                  initialNodeName, controlFlow.getTarget().getName(), ruleBuilder);
+          ActivityDiagramToGrooveTransformer.this.updateTokenPosition(
+              initialNodeName, controlFlow.getTarget().getName(), ruleBuilder);
 
-              ruleBuilder.buildRule();
-            });
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createJointNodeRule(JoinNode joinNode, GrooveRuleBuilder ruleBuilder) {
@@ -242,37 +236,35 @@ public class ActivityDiagramToGrooveTransformer extends GrooveTransformer<Activi
     }
     joinNode
         .getOutgoingFlows()
-        .forEach(
-            outFlow -> {
-              String joinNodeName = joinNode.getName();
-              ruleBuilder.startRule(joinNodeName);
+        .forEach(outFlow -> {
+          String joinNodeName = joinNode.getName();
+          ruleBuilder.startRule(joinNodeName);
 
-              GrooveNode baseToken = ruleBuilder.contextNode(TYPE_TOKEN);
-              GrooveNode newTokenPosition =
-                  ruleBuilder.contextNode(
-                      GrooveTransformerHelper.createStringNodeLabel(outFlow.getTarget().getName()));
-              ruleBuilder.addEdge(POSITION, baseToken, newTokenPosition);
+          GrooveNode baseToken = ruleBuilder.contextNode(TYPE_TOKEN);
+          GrooveNode newTokenPosition =
+              ruleBuilder.contextNode(
+                  GrooveTransformerHelper.createStringNodeLabel(outFlow.getTarget().getName()));
+          ruleBuilder.addEdge(POSITION, baseToken, newTokenPosition);
 
-              AtomicReference<GrooveNode> previousToken = new AtomicReference<>();
-              joinNode
-                  .getIncomingFlows()
-                  .forEach(
-                      _ -> {
-                        GrooveNode forkedToken = ruleBuilder.deleteNode(TYPE_FORKED_TOKEN);
-                        if (previousToken.get() != null) {
-                          ruleBuilder.contextEdge(UNEQUALS, previousToken.get(), forkedToken);
-                        }
-                        previousToken.set(forkedToken);
+          AtomicReference<GrooveNode> previousToken = new AtomicReference<>();
+          joinNode
+              .getIncomingFlows()
+              .forEach(_ -> {
+                GrooveNode forkedToken = ruleBuilder.deleteNode(TYPE_FORKED_TOKEN);
+                if (previousToken.get() != null) {
+                  ruleBuilder.contextEdge(UNEQUALS, previousToken.get(), forkedToken);
+                }
+                previousToken.set(forkedToken);
 
-                        GrooveNode forkedTokenPosition =
-                            ruleBuilder.contextNode(
-                                GrooveTransformerHelper.createStringNodeLabel(joinNodeName));
-                        ruleBuilder.contextEdge(POSITION, forkedToken, forkedTokenPosition);
-                        ruleBuilder.deleteEdge(BASE_TOKEN, forkedToken, baseToken);
-                      });
+                GrooveNode forkedTokenPosition =
+                    ruleBuilder.contextNode(
+                        GrooveTransformerHelper.createStringNodeLabel(joinNodeName));
+                ruleBuilder.contextEdge(POSITION, forkedToken, forkedTokenPosition);
+                ruleBuilder.deleteEdge(BASE_TOKEN, forkedToken, baseToken);
+              });
 
-              ruleBuilder.buildRule();
-            });
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createMergeNodeRules(MergeNode mergeNode, GrooveRuleBuilder ruleBuilder) {
@@ -282,14 +274,13 @@ public class ActivityDiagramToGrooveTransformer extends GrooveTransformer<Activi
     }
     mergeNode
         .getOutgoingFlows()
-        .forEach(
-            controlFlow -> {
-              String mergeNodeName = mergeNode.getName();
-              ruleBuilder.startRule(mergeNodeName);
-              ActivityDiagramToGrooveTransformer.this.updateTokenPosition(
-                  mergeNodeName, controlFlow.getTarget().getName(), ruleBuilder);
-              ruleBuilder.buildRule();
-            });
+        .forEach(controlFlow -> {
+          String mergeNodeName = mergeNode.getName();
+          ruleBuilder.startRule(mergeNodeName);
+          ActivityDiagramToGrooveTransformer.this.updateTokenPosition(
+              mergeNodeName, controlFlow.getTarget().getName(), ruleBuilder);
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createOpaqueActionRules(OpaqueAction opaqueAction, GrooveRuleBuilder ruleBuilder) {
@@ -300,21 +291,19 @@ public class ActivityDiagramToGrooveTransformer extends GrooveTransformer<Activi
 
     opaqueAction
         .getOutgoingFlows()
-        .forEach(
-            controlFlow -> {
-              ruleBuilder.startRule(opaqueAction.getName());
+        .forEach(controlFlow -> {
+          ruleBuilder.startRule(opaqueAction.getName());
 
-              ActivityDiagramToGrooveTransformer.this.updateTokenPosition(
-                  opaqueAction.getName(), controlFlow.getTarget().getName(), ruleBuilder);
-              opaqueAction
-                  .expressions()
-                  .forEach(
-                      expression ->
-                          ActivityDiagramToGrooveTransformer.this.convertExpressionsToGroove(
-                              expression, ruleBuilder));
+          ActivityDiagramToGrooveTransformer.this.updateTokenPosition(
+              opaqueAction.getName(), controlFlow.getTarget().getName(), ruleBuilder);
+          opaqueAction
+              .expressions()
+              .forEach(expression ->
+                  ActivityDiagramToGrooveTransformer.this.convertExpressionsToGroove(
+                      expression, ruleBuilder));
 
-              ruleBuilder.buildRule();
-            });
+          ruleBuilder.buildRule();
+        });
   }
 
   private void createActivityFinalNodeRule(

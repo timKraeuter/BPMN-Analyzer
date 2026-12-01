@@ -69,22 +69,20 @@ public class BPMNEventSubprocessRuleGeneratorImpl implements BPMNEventSubprocess
       GrooveRuleBuilder ruleBuilder) {
     eventSubprocess
         .getStartEvents()
-        .forEach(
-            startEvent -> {
-              if (Objects.requireNonNull(startEvent.getType()) == StartEventType.NONE) {
-                throw new BPMNRuntimeException(
-                    "None start events in event subprocesses are useless!");
-              }
-              if (startEvent.getType() == StartEventType.MESSAGE) {
-                if (startEvent.isInterrupt()) {
-                  createStartInterruptingEvenSubprocessFromMessageRules(
-                      process, eventSubprocess, collaboration, ruleBuilder, startEvent);
-                } else {
-                  createStartNonInterruptingEvenSubprocessFromMessageRules(
-                      process, eventSubprocess, collaboration, ruleBuilder, startEvent);
-                }
-              }
-            });
+        .forEach(startEvent -> {
+          if (Objects.requireNonNull(startEvent.getType()) == StartEventType.NONE) {
+            throw new BPMNRuntimeException("None start events in event subprocesses are useless!");
+          }
+          if (startEvent.getType() == StartEventType.MESSAGE) {
+            if (startEvent.isInterrupt()) {
+              createStartInterruptingEvenSubprocessFromMessageRules(
+                  process, eventSubprocess, collaboration, ruleBuilder, startEvent);
+            } else {
+              createStartNonInterruptingEvenSubprocessFromMessageRules(
+                  process, eventSubprocess, collaboration, ruleBuilder, startEvent);
+            }
+          }
+        });
   }
 
   private void createStartInterruptingEvenSubprocessFromMessageRules(
@@ -94,18 +92,16 @@ public class BPMNEventSubprocessRuleGeneratorImpl implements BPMNEventSubprocess
       GrooveRuleBuilder ruleBuilder,
       StartEvent startEvent) {
     Set<MessageFlow> incomingMessageFlows = collaboration.getIncomingMessageFlows(startEvent);
-    incomingMessageFlows.forEach(
-        incomingMessageFlow -> {
-          ruleBuilder.startRule(
-              getMessageStartEventRuleName(incomingMessageFlows, incomingMessageFlow, startEvent));
-          GrooveNode parentProcessInstance =
-              createMessageStartEventRulePart(
-                  parentProcess, ruleBuilder, eventSubprocess, incomingMessageFlow, startEvent);
-          // The parent is interrupted, i.e., all its tokens are deleted.
-          BPMNToGrooveTransformerHelper.deleteAllTokensForProcess(
-              ruleBuilder, parentProcessInstance);
-          ruleBuilder.buildRule();
-        });
+    incomingMessageFlows.forEach(incomingMessageFlow -> {
+      ruleBuilder.startRule(
+          getMessageStartEventRuleName(incomingMessageFlows, incomingMessageFlow, startEvent));
+      GrooveNode parentProcessInstance =
+          createMessageStartEventRulePart(
+              parentProcess, ruleBuilder, eventSubprocess, incomingMessageFlow, startEvent);
+      // The parent is interrupted, i.e., all its tokens are deleted.
+      BPMNToGrooveTransformerHelper.deleteAllTokensForProcess(ruleBuilder, parentProcessInstance);
+      ruleBuilder.buildRule();
+    });
   }
 
   private GrooveNode createMessageStartEventRulePart(
@@ -153,13 +149,12 @@ public class BPMNEventSubprocessRuleGeneratorImpl implements BPMNEventSubprocess
       GrooveRuleBuilder ruleBuilder,
       StartEvent startEvent) {
     Set<MessageFlow> incomingMessageFlows = collaboration.getIncomingMessageFlows(startEvent);
-    incomingMessageFlows.forEach(
-        incomingMessageFlow -> {
-          ruleBuilder.startRule(
-              getMessageStartEventRuleName(incomingMessageFlows, incomingMessageFlow, startEvent));
-          createMessageStartEventRulePart(
-              process, ruleBuilder, eventSubprocess, incomingMessageFlow, startEvent);
-          ruleBuilder.buildRule();
-        });
+    incomingMessageFlows.forEach(incomingMessageFlow -> {
+      ruleBuilder.startRule(
+          getMessageStartEventRuleName(incomingMessageFlows, incomingMessageFlow, startEvent));
+      createMessageStartEventRulePart(
+          process, ruleBuilder, eventSubprocess, incomingMessageFlow, startEvent);
+      ruleBuilder.buildRule();
+    });
   }
 }

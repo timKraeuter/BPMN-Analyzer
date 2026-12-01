@@ -95,15 +95,14 @@ public class BPMNFileReader {
     ModelElementType subprocessType = bpmnModelInstance.getModel().getType(SubProcess.class);
     Collection<ModelElementInstance> subprocesses =
         bpmnModelInstance.getModelElementsByType(subprocessType);
-    subprocesses.forEach(
-        subProcessModelElement -> {
-          SubProcess subProcess = (SubProcess) subProcessModelElement;
-          no.tk.behavior.bpmn.FlowNode mappedSubprocessIfExists =
-              mappedFlowNodes.get(subProcess.getId());
-          if (mappedSubprocessIfExists == null && !subProcess.triggeredByEvent()) {
-            mapSubProcess(subProcess, mappedFlowNodes, mappedSequenceFlows);
-          }
-        });
+    subprocesses.forEach(subProcessModelElement -> {
+      SubProcess subProcess = (SubProcess) subProcessModelElement;
+      no.tk.behavior.bpmn.FlowNode mappedSubprocessIfExists =
+          mappedFlowNodes.get(subProcess.getId());
+      if (mappedSubprocessIfExists == null && !subProcess.triggeredByEvent()) {
+        mapSubProcess(subProcess, mappedFlowNodes, mappedSequenceFlows);
+      }
+    });
 
     // Map participants/pools
     ModelElementType participantType = bpmnModelInstance.getModel().getType(Participant.class);
@@ -115,13 +114,12 @@ public class BPMNFileReader {
           bpmnModelInstance, bpmnCollaborationBuilder, mappedFlowNodes, mappedSequenceFlows);
     } else {
       // Map each participant
-      participants.forEach(
-          modelElementInstance ->
-              mapParticipant(
-                  bpmnCollaborationBuilder,
-                  mappedFlowNodes,
-                  mappedSequenceFlows,
-                  (Participant) modelElementInstance));
+      participants.forEach(modelElementInstance ->
+          mapParticipant(
+              bpmnCollaborationBuilder,
+              mappedFlowNodes,
+              mappedSequenceFlows,
+              (Participant) modelElementInstance));
       // Map message flows
       mapMessageFlows(
           bpmnModelInstance, bpmnCollaborationBuilder, mappedFlowNodes, mappedSequenceFlows);
@@ -137,13 +135,12 @@ public class BPMNFileReader {
     ModelElementType mfType = bpmnModelInstance.getModel().getType(MessageFlow.class);
     Collection<ModelElementInstance> messageFlowModelElements =
         bpmnModelInstance.getModelElementsByType(mfType);
-    messageFlowModelElements.forEach(
-        modelElementInstance ->
-            mapMessageFlow(
-                (MessageFlow) modelElementInstance,
-                bpmnCollaborationBuilder,
-                mappedFlowNodes,
-                mappedSequenceFlows));
+    messageFlowModelElements.forEach(modelElementInstance ->
+        mapMessageFlow(
+            (MessageFlow) modelElementInstance,
+            bpmnCollaborationBuilder,
+            mappedFlowNodes,
+            mappedSequenceFlows));
   }
 
   private void mapMessageFlow(
@@ -184,20 +181,17 @@ public class BPMNFileReader {
     ModelElementType spType = bpmnModelInstance.getModel().getType(SubProcess.class);
     Collection<ModelElementInstance> subProcessModelElements =
         bpmnModelInstance.getModelElementsByType(spType);
-    subProcessModelElements.forEach(
-        flowNodeModelElement -> {
-          FlowNode flowNode = (FlowNode) flowNodeModelElement;
-          mapFlowNode(flowNode, mappedFlowNodes, mappedSequenceFlows, bpmnCollaborationBuilder);
-        });
+    subProcessModelElements.forEach(flowNodeModelElement -> {
+      FlowNode flowNode = (FlowNode) flowNodeModelElement;
+      mapFlowNode(flowNode, mappedFlowNodes, mappedSequenceFlows, bpmnCollaborationBuilder);
+    });
     ModelElementType sfType = bpmnModelInstance.getModel().getType(FlowElement.class);
     Collection<ModelElementInstance> sequenceFlowModelElements =
         bpmnModelInstance.getModelElementsByType(sfType);
-    sequenceFlowModelElements.forEach(
-        sequenceFlowModelElement -> {
-          FlowElement flowElement = (FlowElement) sequenceFlowModelElement;
-          mapFlowElement(
-              bpmnCollaborationBuilder, mappedFlowNodes, mappedSequenceFlows, flowElement);
-        });
+    sequenceFlowModelElements.forEach(sequenceFlowModelElement -> {
+      FlowElement flowElement = (FlowElement) sequenceFlowModelElement;
+      mapFlowElement(bpmnCollaborationBuilder, mappedFlowNodes, mappedSequenceFlows, flowElement);
+    });
   }
 
   private void mapParticipant(
@@ -213,10 +207,9 @@ public class BPMNFileReader {
     participant
         .getProcess()
         .getFlowElements()
-        .forEach(
-            flowElement ->
-                mapFlowElement(
-                    bpmnCollaborationBuilder, createdFlowNodes, mappedSequenceFlows, flowElement));
+        .forEach(flowElement ->
+            mapFlowElement(
+                bpmnCollaborationBuilder, createdFlowNodes, mappedSequenceFlows, flowElement));
     bpmnCollaborationBuilder.buildProcess();
   }
 
@@ -484,10 +477,8 @@ public class BPMNFileReader {
         new BPMNEventSubprocessBuilder().name(getFlowElementName(subprocess));
     subprocess
         .getFlowElements()
-        .forEach(
-            flowElement ->
-                mapFlowElement(
-                    subprocessBuilder, mappedFlowNodes, mappedSequenceFlows, flowElement));
+        .forEach(flowElement ->
+            mapFlowElement(subprocessBuilder, mappedFlowNodes, mappedSequenceFlows, flowElement));
 
     bpmnModelBuilder.eventSubprocess(subprocessBuilder.build());
   }
@@ -500,10 +491,8 @@ public class BPMNFileReader {
         new BPMNProcessBuilder().name(getFlowElementName(subprocess));
     subprocess
         .getFlowElements()
-        .forEach(
-            flowElement ->
-                mapFlowElement(
-                    subprocessBuilder, mappedFlowNodes, mappedSequenceFlows, flowElement));
+        .forEach(flowElement ->
+            mapFlowElement(subprocessBuilder, mappedFlowNodes, mappedSequenceFlows, flowElement));
 
     no.tk.behavior.bpmn.activities.CallActivity subProcessCallActivity =
         new CallActivity(subprocess.getId(), subprocessBuilder.build());
@@ -521,13 +510,11 @@ public class BPMNFileReader {
         extensionElements.getElementsQuery().filterByType(CamundaProperties.class).list();
 
     return propertiesList.stream()
-        .anyMatch(
-            camundaProperties ->
-                camundaProperties.getCamundaProperties().stream()
-                    .anyMatch(
-                        camundaProperty ->
-                            camundaProperty.getCamundaName().equals("instantiate")
-                                && camundaProperty.getCamundaValue().equals("true")));
+        .anyMatch(camundaProperties ->
+            camundaProperties.getCamundaProperties().stream()
+                .anyMatch(camundaProperty ->
+                    camundaProperty.getCamundaName().equals("instantiate")
+                        && camundaProperty.getCamundaValue().equals("true")));
   }
 
   private EndEvent mapEndEvent(FlowNode flowNode) {

@@ -45,9 +45,8 @@ public class BPMNMaudeSubprocessRuleGenerator
     // Rules for instantiating a subprocess
     callActivity
         .getIncomingFlows()
-        .forEach(
-            incomingFlow ->
-                this.createSubProcessInstantiationRule(process, callActivity, incomingFlow));
+        .forEach(incomingFlow ->
+            this.createSubProcessInstantiationRule(process, callActivity, incomingFlow));
 
     // Rule for terminating a subprocess
     this.createTerminateSubProcessRule(process, callActivity);
@@ -63,22 +62,21 @@ public class BPMNMaudeSubprocessRuleGenerator
       AbstractBPMNProcess process, CallActivity callActivity, BPMNCollaboration collaboration) {
     callActivity
         .getBoundaryEvents()
-        .forEach(
-            boundaryEvent -> {
-              switch (boundaryEvent.getType()) {
-                case NONE, TIMER ->
-                    createSubProcessBoundaryEventRule(
-                        process, callActivity, boundaryEvent, _ -> {}); // NOOP
-                case MESSAGE ->
-                    createSubProcessMessageBoundaryEventRule(
-                        process, callActivity, boundaryEvent, collaboration);
-                case SIGNAL -> {
-                  // Handled in the throw rule part.
-                }
-                default ->
-                    throw new IllegalStateException("Unexpected value: " + boundaryEvent.getType());
-              }
-            });
+        .forEach(boundaryEvent -> {
+          switch (boundaryEvent.getType()) {
+            case NONE, TIMER ->
+                createSubProcessBoundaryEventRule(
+                    process, callActivity, boundaryEvent, _ -> {}); // NOOP
+            case MESSAGE ->
+                createSubProcessMessageBoundaryEventRule(
+                    process, callActivity, boundaryEvent, collaboration);
+            case SIGNAL -> {
+              // Handled in the throw rule part.
+            }
+            default ->
+                throw new IllegalStateException("Unexpected value: " + boundaryEvent.getType());
+          }
+        });
   }
 
   private void createSubProcessMessageBoundaryEventRule(
@@ -88,10 +86,9 @@ public class BPMNMaudeSubprocessRuleGenerator
       BPMNCollaboration collaboration) {
     collaboration
         .getIncomingMessageFlows(boundaryEvent)
-        .forEach(
-            messageFlow ->
-                createSubProcessBoundaryEventRule(
-                    process, callActivity, boundaryEvent, _ -> addMessageConsumption(messageFlow)));
+        .forEach(messageFlow ->
+            createSubProcessBoundaryEventRule(
+                process, callActivity, boundaryEvent, _ -> addMessageConsumption(messageFlow)));
   }
 
   private void createSubProcessBoundaryEventRule(
