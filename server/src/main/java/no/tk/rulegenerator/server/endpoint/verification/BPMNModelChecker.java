@@ -117,18 +117,17 @@ public class BPMNModelChecker {
       throws IOException, InterruptedException {
     // Find all end events
     Map<String, String> nameToIDEndEvents =
-        getFlowNodesMatchingFilter(
-            flowNode -> {
-              ValueWrapper<Boolean> wrapper = new ValueWrapper<>(false);
-              flowNode.accept(
-                  new DoNothingFlowNodeVisitor() {
-                    @Override
-                    public void handle(EndEvent endEvent) {
-                      wrapper.setValue(true);
-                    }
-                  });
-              return wrapper.getValueIfExists();
-            });
+        getFlowNodesMatchingFilter(flowNode -> {
+          ValueWrapper<Boolean> wrapper = new ValueWrapper<>(false);
+          flowNode.accept(
+              new DoNothingFlowNodeVisitor() {
+                @Override
+                public void handle(EndEvent endEvent) {
+                  wrapper.setValue(true);
+                }
+              });
+          return wrapper.getValueIfExists();
+        });
     generateStateSpaceIfNeeded();
 
     // Find all terminated states
@@ -219,10 +218,10 @@ public class BPMNModelChecker {
                 Pattern.compile(
                     String.format(
                         """
-                    <edge from="(.*)" to="%s">
-                    \\s*<attr name="label">
-                    \\s*<string>(.*)</string>
-                    """,
+                        <edge from="(.*)" to="%s">
+                        \\s*<attr name="label">
+                        \\s*<string>(.*)</string>
+                        """,
                         id)));
     final Matcher matcher = regEx.matcher(stateSpace);
     Set<Pair<String, String>> transitionSourceAndLabel = new HashSet<>();
@@ -367,12 +366,10 @@ public class BPMNModelChecker {
     // Get all activities from event subprocesses
     process
         .eventSubprocesses()
-        .flatMap(
-            eventSubprocess ->
-                getFlowNodesMatchingFilter(eventSubprocess, filter).entrySet().stream())
-        .forEach(
-            nameToIdEntry ->
-                nameToIdFlowNodeMap.put(nameToIdEntry.getKey(), nameToIdEntry.getValue()));
+        .flatMap(eventSubprocess ->
+            getFlowNodesMatchingFilter(eventSubprocess, filter).entrySet().stream())
+        .forEach(nameToIdEntry ->
+            nameToIdFlowNodeMap.put(nameToIdEntry.getKey(), nameToIdEntry.getValue()));
 
     addFlowNodeNamesForProcess(process, nameToIdFlowNodeMap, filter);
     return nameToIdFlowNodeMap;
@@ -384,9 +381,8 @@ public class BPMNModelChecker {
     Map<String, String> nameToIdFlowNodeMap =
         process
             .eventSubprocesses()
-            .flatMap(
-                eventSubprocess ->
-                    getFlowNodesMatchingFilter(eventSubprocess, filter).entrySet().stream())
+            .flatMap(eventSubprocess ->
+                getFlowNodesMatchingFilter(eventSubprocess, filter).entrySet().stream())
             .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
 
     addFlowNodeNamesForProcess(process, nameToIdFlowNodeMap, filter);
