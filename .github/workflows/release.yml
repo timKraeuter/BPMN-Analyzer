@@ -58,4 +58,5 @@ jobs:
             --resource-group Tim \
             --name bpmn-analyzer \
             --image "$IMAGE_TO_DEPLOY" \
-            --only-show-errors
+            --only-show-errors \
+            --output none
