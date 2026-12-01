@@ -50,8 +50,12 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Deploy to Azure Container App
-        uses: azure/container-apps-deploy-action@v2
-        with:
-          resourceGroup: Tim
-          containerAppName: bpmn-analyzer
-          imageToDeploy: docker.io/tkra/bpmn-analyzer:${{ github.sha }}
+        env:
+          IMAGE_TO_DEPLOY: docker.io/tkra/bpmn-analyzer:${{ github.sha }}
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update \
+            --resource-group Tim \
+            --name bpmn-analyzer \
+            --image "$IMAGE_TO_DEPLOY" \
+            --only-show-errors
