@@ -8,7 +8,9 @@ Run `npm start` for a dev server at `http://localhost:4200/`. The application wi
 
 ## Build
 
-Run `npm run build` to build the project. The build artifacts are output to `server/src/main/resources/public/`.
+Run `npm run build` to build the project with Angular's application builder (esbuild). The build artifacts are output directly to `server/src/main/resources/public/`, without a `browser/` subdirectory, so Spring Boot can serve them from the existing static resource location.
+
+The migration is currently blocked by `bpmn-token@1.0.3`: its `assets/bt.css` imports `~diagram-js/assets/diagram-js.css` and `~bpmn-font/dist/css/bpmn.css`. These Webpack-only prefixes must be removed upstream or through an approved reproducible dependency patch before the application build can succeed.
 
 ## Running unit tests
 
