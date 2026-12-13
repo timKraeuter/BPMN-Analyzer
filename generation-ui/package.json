@@ -36,7 +36,7 @@
         "uuid": ">=11.1.1"
     },
     "devDependencies": {
-        "@angular-devkit/build-angular": "^22.3.0",
+        "@angular/build": "^22.3.0",
         "@angular/cli": "^22.3.0",
         "@angular/compiler-cli": "^22.3.0",
         "@playwright/test": "^1.65.1",
