@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.2.0'
+    id 'org.springframework.boot' version '4.2.1'
     id 'io.spring.dependency-management' version '1.1.7'
     // Analysis
     id 'org.sonarqube' version '7.6.0.18749'
@@ -25,9 +25,9 @@ dependencies {
 
     // XML-marshalling removed from JDK since module system (JDK 9+).
     // https://mvnrepository.com/artifact/jakarta.xml.bind/jakarta.xml.bind-api
-    implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.5'
+    implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.6'
     // https://mvnrepository.com/artifact/org.glassfish.jaxb/jaxb-runtime
-    implementation 'org.glassfish.jaxb:jaxb-runtime:4.0.9'
+    implementation 'org.glassfish.jaxb:jaxb-runtime:4.0.10'
     // https://mvnrepository.com/artifact/jakarta.activation/jakarta.activation-api
     implementation group: 'jakarta.activation', name: 'jakarta.activation-api', version: '2.1.4'
 
@@ -38,7 +38,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    errorprone('com.google.errorprone:error_prone_core:2.53.0')
+    errorprone('com.google.errorprone:error_prone_core:2.54.0')
 }
 
 tasks.named('test') {
